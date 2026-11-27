@@ -29,12 +29,15 @@ def claim_item(request, item_pk):
     labels = [(d.id, d.question_label) for d in details]
     random.shuffle(labels)
 
+    lost_item_id = request.GET.get('lost_item') or request.POST.get('lost_item')
+    lost_item = Item.objects.filter(pk=lost_item_id, kind=Item.KIND_LOST, reporter=request.user).first() if lost_item_id else None
+
     if request.method == 'POST':
         submitted = {str(d.id): request.POST.get(f'answer_{d.id}', '') for d in details}
         pairs = [(d, decrypt_answer(d.answer_encrypted)) for d in details]
         passed, correct, total, score = verify_answers(pairs, submitted)
 
-        claim = claim or Claim.objects.create(found_item=found_item, claimant=request.user)
+        claim = claim or Claim.objects.create(found_item=found_item, claimant=request.user, lost_item=lost_item)
         claim.attempts += 1
         claim.score = score
         if passed:
@@ -61,5 +64,6 @@ def claim_item(request, item_pk):
     return render(request, 'claims/claim_form.html', {
         'item': found_item,
         'labels': labels,
+        'lost_item': lost_item,
         'attempts_left': 3 - (claim.attempts if claim else 0),
     })

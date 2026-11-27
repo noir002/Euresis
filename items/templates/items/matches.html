@@ -14,7 +14,7 @@
       </div>
       <div class="text-right">
         <span class="badge bg-indigo-200 text-indigo-800">{{ m.score|floatformat:2 }} score</span>
-        <a href="{% url 'claim_item' m.found_item.pk %}" class="neo-btn block mt-2 px-3 py-1 text-sm">Claim it</a>
+        <a href="{% url 'claim_item' m.found_item.pk %}?lost_item={{ item.pk }}" class="neo-btn block mt-2 px-3 py-1 text-sm">Claim it</a>
       </div>
     </div>
   {% empty %}

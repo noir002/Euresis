@@ -1,4 +1,5 @@
 import csv
+import json
 
 from django.db.models import Avg, Count, DurationField, ExpressionWrapper, F
 from django.http import HttpResponse
@@ -36,6 +37,8 @@ def _metrics():
         'avg_days': round(avg_days, 1),
         'by_category': by_category,
         'by_location': by_location,
+        'by_category_json': json.dumps(by_category),
+        'by_location_json': json.dumps(by_location),
         'failed_verifications': failed_verifications,
     }
 

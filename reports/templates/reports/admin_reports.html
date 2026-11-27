@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="flex justify-between items-center mb-6 flex-wrap gap-2">
+  <h1 class="text-2xl font-bold text-slate-800">Administrator reports</h1>
+  <a href="{% url 'reports:admin_reports_csv' %}" class="neo-btn px-4 py-2 text-sm">Download CSV</a>
+</div>
+
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+  <div class="neo p-4 text-center">
+    <p class="text-2xl font-bold text-slate-800">{{ metrics.return_rate }}%</p>
+    <p class="text-xs text-slate-500">Return rate</p>
+  </div>
+  <div class="neo p-4 text-center">
+    <p class="text-2xl font-bold text-slate-800">{{ metrics.avg_days }}</p>
+    <p class="text-xs text-slate-500">Avg days to return</p>
+  </div>
+  <div class="neo p-4 text-center">
+    <p class="text-2xl font-bold text-slate-800">{{ metrics.handed_over }}/{{ metrics.found_total }}</p>
+    <p class="text-xs text-slate-500">Handed over / total found</p>
+  </div>
+  <div class="neo p-4 text-center">
+    <p class="text-2xl font-bold text-red-600">{{ metrics.failed_verifications }}</p>
+    <p class="text-xs text-slate-500">Failed verifications</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="neo p-4">
+    <h2 class="font-semibold mb-2">Found items by category</h2>
+    <canvas id="categoryChart" height="220"></canvas>
+  </div>
+  <div class="neo p-4">
+    <h2 class="font-semibold mb-2">Found items by location</h2>
+    <canvas id="locationChart" height="220"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const byCategory = JSON.parse('{{ metrics.by_category_json|escapejs }}');
+const byLocation = JSON.parse('{{ metrics.by_location_json|escapejs }}');
+
+new Chart(document.getElementById('categoryChart'), {
+  type: 'bar',
+  data: {
+    labels: byCategory.map(r => r.category__name),
+    datasets: [{ label: 'Found items', data: byCategory.map(r => r.count), backgroundColor: '#6366f1' }]
+  },
+  options: { plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('locationChart'), {
+  type: 'bar',
+  data: {
+    labels: byLocation.map(r => r.location__name),
+    datasets: [{ label: 'Found items', data: byLocation.map(r => r.count), backgroundColor: '#14b8a6' }]
+  },
+  options: { plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

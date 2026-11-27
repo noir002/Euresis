@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Record disposal{% endblock %}
+{% block content %}
+<div class="neo max-w-md mx-auto p-6">
+  <h1 class="text-xl font-bold text-slate-800 mb-1">Dispose {{ item.item_code }}</h1>
+  <p class="text-sm text-slate-500 mb-4">{{ item.title }}</p>
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    <div>
+      <label class="block text-sm font-medium mb-1">{{ form.method.label }}</label>
+      {{ form.method }}
+    </div>
+    <button class="neo-btn w-full py-2 font-semibold text-red-700" type="submit">Confirm disposal</button>
+  </form>
+</div>
+{% endblock %}

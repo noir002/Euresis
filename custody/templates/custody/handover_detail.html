@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Handover {{ claim.found_item.item_code }}{% endblock %}
+{% block content %}
+<div class="neo max-w-lg mx-auto p-6 space-y-5">
+  <div>
+    <h1 class="text-xl font-bold text-slate-800">Handover · {{ claim.found_item.item_code }}</h1>
+    <p class="text-sm text-slate-500">{{ claim.found_item.title }} → {{ claim.claimant.username }} ({{ claim.claimant.email }})</p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" name="send_otp" value="1" class="neo-btn w-full py-2 font-semibold">Send OTP to claimant</button>
+  </form>
+  {% if handover.otp_expiry %}
+    <p class="text-xs text-slate-400 text-center">OTP sent, valid until {{ handover.otp_expiry|date:"H:i:s" }}. Check console log in dev.</p>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" class="space-y-3 border-t pt-4 border-slate-300">
+    {% csrf_token %}
+    <div>
+      <label class="block text-sm font-medium mb-1">{{ form.otp.label }}</label>
+      {{ form.otp }}
+      {% for error in form.otp.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+    </div>
+    <div class="flex items-center gap-2">
+      {{ form.id_checked }}
+      <label class="text-sm font-medium">{{ form.id_checked.label }} (Student/staff ID verified)</label>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">{{ form.proof_photo.label }}</label>
+      {{ form.proof_photo }}
+    </div>
+    <button type="submit" class="neo-btn w-full py-2 font-semibold text-emerald-700">Complete handover</button>
+  </form>
+</div>
+{% endblock %}

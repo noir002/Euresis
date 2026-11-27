@@ -6,6 +6,7 @@
   <p class="text-sm text-slate-500 mb-4">{{ item.item_code }} · Answer the finder's private questions to prove ownership. Attempts left: {{ attempts_left }}</p>
   <form method="post" class="space-y-3">
     {% csrf_token %}
+    {% if lost_item %}<input type="hidden" name="lost_item" value="{{ lost_item.pk }}">{% endif %}
     {% for detail_id, label in labels %}
       <div>
         <label class="block text-sm font-medium mb-1">{{ label }}</label>

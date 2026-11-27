@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Handover receipt{% endblock %}
+{% block content %}
+<div class="neo max-w-lg mx-auto p-6" id="receipt">
+  <h1 class="text-xl font-bold text-slate-800 mb-4">Euresis Handover Receipt</h1>
+  <table class="w-full text-sm">
+    <tr><td class="py-1 text-slate-500">Item code</td><td class="py-1 font-medium">{{ claim.found_item.item_code }}</td></tr>
+    <tr><td class="py-1 text-slate-500">Title</td><td class="py-1 font-medium">{{ claim.found_item.title }}</td></tr>
+    <tr><td class="py-1 text-slate-500">Claimant</td><td class="py-1 font-medium">{{ claim.claimant.username }} ({{ claim.claimant.email }})</td></tr>
+    <tr><td class="py-1 text-slate-500">Officer</td><td class="py-1 font-medium">{{ handover.officer }}</td></tr>
+    <tr><td class="py-1 text-slate-500">ID checked</td><td class="py-1 font-medium">{{ handover.id_checked|yesno:"Yes,No" }}</td></tr>
+    <tr><td class="py-1 text-slate-500">Completed at</td><td class="py-1 font-medium">{{ handover.completed_at }}</td></tr>
+  </table>
+  <div class="flex gap-2 mt-6 print:hidden">
+    <button onclick="window.print()" class="neo-btn px-4 py-2">Print receipt</button>
+    <a href="{% url 'custody:handover_list' %}" class="neo-btn px-4 py-2">Back to handover queue</a>
+  </div>
+</div>
+{% endblock %}
