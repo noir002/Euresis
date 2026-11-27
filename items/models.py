@@ -54,7 +54,7 @@ class Item(models.Model):
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='items')
     location = models.ForeignKey(Location, on_delete=models.SET_NULL, null=True, related_name='items')
     event_time = models.DateTimeField(help_text='When the item was lost or found')
-    status = models.CharField(max_length=20, blank=True)
+    status = models.CharField(max_length=20, blank=True, choices=FOUND_STATUS_CHOICES + LOST_STATUS_CHOICES)
     reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reported_items')
     created_at = models.DateTimeField(auto_now_add=True)
 
