@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load euresis_extras %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-4">My Dashboard</h1>
+
+{% if notifications %}
+<div class="neo p-4 mb-6">
+  <h2 class="font-semibold mb-2">Notifications</h2>
+  <ul class="space-y-1 text-sm">
+    {% for n in notifications %}
+      <li class="{% if not n.read %}font-semibold{% endif %}">
+        <a href="{% url 'mark_notification_read' n.pk %}" class="hover:underline">{{ n.message }}</a>
+        <span class="text-slate-400 text-xs">· {{ n.created_at|date:"d M, H:i" }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="neo p-4">
+    <h2 class="font-semibold mb-3">My lost reports</h2>
+    {% for item in my_lost %}
+      <div class="neo-inset p-3 mb-2 flex justify-between items-center">
+        <div>
+          <p class="font-medium">{{ item.title }} <span class="text-xs text-slate-400">{{ item.item_code }}</span></p>
+          <span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span>
+        </div>
+        <a href="{% url 'item_matches' item.pk %}" class="neo-btn px-3 py-1 text-sm">Matches</a>
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">No lost reports yet.</p>{% endfor %}
+  </div>
+
+  <div class="neo p-4">
+    <h2 class="font-semibold mb-3">My found reports</h2>
+    {% for item in my_found %}
+      <div class="neo-inset p-3 mb-2">
+        <p class="font-medium">{{ item.title }} <span class="text-xs text-slate-400">{{ item.item_code }}</span></p>
+        <span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span>
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">No found reports yet.</p>{% endfor %}
+  </div>
+
+  <div class="neo p-4 md:col-span-2">
+    <h2 class="font-semibold mb-3">My claims</h2>
+    {% for claim in my_claims %}
+      <div class="neo-inset p-3 mb-2 flex justify-between items-center">
+        <p>{{ claim.found_item.title }} <span class="text-xs text-slate-400">{{ claim.found_item.item_code }}</span></p>
+        <span class="badge {{ claim.status|status_badge }}">{{ claim.get_status_display }}</span>
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">No claims yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

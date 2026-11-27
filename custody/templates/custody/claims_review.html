@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Claims review{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Claims review</h1>
+<p class="text-sm text-slate-500 mb-4">Claims that passed verification, grouped by item, highest score first.</p>
+
+<div class="flex gap-2 mb-6 flex-wrap">
+  <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5">Custody intake</a>
+  <a href="{% url 'custody:claims_review' %}" class="neo-btn px-3 py-1.5 text-indigo-700">Claims review</a>
+  <a href="{% url 'custody:handover_list' %}" class="neo-btn px-3 py-1.5">Handover</a>
+  <a href="{% url 'custody:disposal_list' %}" class="neo-btn px-3 py-1.5">Disposal</a>
+</div>
+
+<div class="space-y-5">
+  {% for item, claims in groups %}
+    <div class="neo p-4">
+      <h2 class="font-semibold mb-2">{{ item.title }} <span class="text-xs text-slate-400">{{ item.item_code }}</span></h2>
+      <div class="space-y-2">
+        {% for claim in claims %}
+          <div class="neo-inset p-3 flex justify-between items-center">
+            <div>
+              <p class="font-medium">{{ claim.claimant.username }} <span class="text-xs text-slate-400">score {{ claim.score|floatformat:2 }}</span></p>
+              <p class="text-xs text-slate-400">{{ claim.claimant.email }}</p>
+            </div>
+            <div class="flex gap-2">
+              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'approve' %}">{% csrf_token %}
+                <button class="neo-btn px-3 py-1 text-sm text-emerald-700" type="submit">Approve</button>
+              </form>
+              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'reject' %}">{% csrf_token %}
+                <button class="neo-btn px-3 py-1 text-sm text-red-700" type="submit">Reject</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-slate-500">No claims awaiting review.</p>
+  {% endfor %}
+</div>
+{% endblock %}

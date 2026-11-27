@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Euresis{% endblock %} · Euresis</title>
+<script src="https://cdn.tailwindcss.com/3.4.10"></script>
+<style>
+  :root {
+    --bg: #e6e9ef;
+    --shadow-light: #ffffff;
+    --shadow-dark: #b8bcc7;
+  }
+  body { background: var(--bg); }
+  .neo {
+    background: var(--bg);
+    border-radius: 1rem;
+    box-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+  }
+  .neo-inset {
+    background: var(--bg);
+    border-radius: 0.75rem;
+    box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+  }
+  .neo-btn {
+    background: var(--bg);
+    border-radius: 0.75rem;
+    box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+    transition: box-shadow .15s ease, transform .1s ease;
+  }
+  .neo-btn:hover { box-shadow: 2px 2px 6px var(--shadow-dark), -2px -2px 6px var(--shadow-light); }
+  .neo-btn:active { box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light); transform: translateY(1px); }
+  input, select, textarea {
+    background: var(--bg) !important;
+    box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+    border: none !important;
+    border-radius: 0.6rem;
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+    outline: none;
+  }
+  input[type="checkbox"], input[type="radio"] { width: auto; }
+  .badge { border-radius: 9999px; padding: 0.15rem 0.7rem; font-size: 0.72rem; font-weight: 600; letter-spacing: .02em; }
+</style>
+</head>
+<body class="min-h-screen text-slate-700">
+
+<nav class="neo mx-3 mt-3 sm:mx-6 sm:mt-6 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <a href="{% url 'public_board' %}" class="text-xl font-bold text-slate-800">🔎 Euresis</a>
+  <div class="flex flex-wrap items-center gap-2 text-sm">
+    <a href="{% url 'public_board' %}" class="neo-btn px-3 py-1.5">Board</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'report_lost' %}" class="neo-btn px-3 py-1.5">Report Lost</a>
+      <a href="{% url 'report_found' %}" class="neo-btn px-3 py-1.5">Report Found</a>
+      <a href="{% url 'dashboard' %}" class="neo-btn px-3 py-1.5">My Dashboard</a>
+      {% if user.is_security %}
+        <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5 text-indigo-700">Security</a>
+      {% endif %}
+      {% if user.is_administrator %}
+        <a href="{% url 'reports:admin_reports' %}" class="neo-btn px-3 py-1.5 text-indigo-700">Reports</a>
+        <a href="/admin/" class="neo-btn px-3 py-1.5 text-indigo-700">Admin</a>
+      {% endif %}
+      <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+        {% csrf_token %}
+        <button class="neo-btn px-3 py-1.5" type="submit">Logout ({{ user.username }})</button>
+      </form>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="neo-btn px-3 py-1.5">Login</a>
+      <a href="{% url 'accounts:register' %}" class="neo-btn px-3 py-1.5">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<main class="max-w-5xl mx-auto px-3 sm:px-6 py-6">
+  {% if messages %}
+    <div class="space-y-2 mb-4">
+      {% for message in messages %}
+        <div class="neo px-4 py-2 text-sm {% if message.tags == 'error' %}text-red-600{% elif message.tags == 'success' %}text-emerald-600{% else %}text-amber-600{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

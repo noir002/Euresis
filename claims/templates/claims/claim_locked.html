@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Claim locked{% endblock %}
+{% block content %}
+<div class="neo max-w-lg mx-auto p-6 text-center">
+  <h1 class="text-xl font-bold text-red-600 mb-2">Claim locked</h1>
+  <p class="text-sm text-slate-500">You have used all 3 verification attempts for {{ item.item_code }}. Please contact campus security directly.</p>
+  <a href="{% url 'dashboard' %}" class="neo-btn inline-block mt-4 px-4 py-2">Back to dashboard</a>
+</div>
+{% endblock %}

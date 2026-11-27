@@ -1,0 +1,26 @@
+from django import template
+
+register = template.Library()
+
+STATUS_COLORS = {
+    'REPORTED': 'bg-slate-200 text-slate-700',
+    'IN_CUSTODY': 'bg-amber-200 text-amber-800',
+    'CLAIM_PENDING': 'bg-blue-200 text-blue-800',
+    'HANDED_OVER': 'bg-emerald-200 text-emerald-800',
+    'DISPOSED': 'bg-red-200 text-red-800',
+    'OPEN': 'bg-slate-200 text-slate-700',
+    'MATCHED': 'bg-blue-200 text-blue-800',
+    'RESOLVED': 'bg-emerald-200 text-emerald-800',
+    'CLOSED': 'bg-red-200 text-red-800',
+    'SUBMITTED': 'bg-slate-200 text-slate-700',
+    'PASSED': 'bg-blue-200 text-blue-800',
+    'FAILED': 'bg-red-200 text-red-800',
+    'APPROVED': 'bg-emerald-200 text-emerald-800',
+    'REJECTED': 'bg-red-200 text-red-800',
+    'COMPLETED': 'bg-emerald-200 text-emerald-800',
+}
+
+
+@register.filter
+def status_badge(status):
+    return STATUS_COLORS.get(status, 'bg-slate-200 text-slate-700')

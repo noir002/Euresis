@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Claim {{ item.item_code }}{% endblock %}
+{% block content %}
+<div class="neo max-w-lg mx-auto p-6">
+  <h1 class="text-xl font-bold text-slate-800 mb-1">Claim "{{ item.title }}"</h1>
+  <p class="text-sm text-slate-500 mb-4">{{ item.item_code }} · Answer the finder's private questions to prove ownership. Attempts left: {{ attempts_left }}</p>
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    {% for detail_id, label in labels %}
+      <div>
+        <label class="block text-sm font-medium mb-1">{{ label }}</label>
+        <input type="text" name="answer_{{ detail_id }}" required>
+      </div>
+    {% endfor %}
+    <button class="neo-btn w-full py-2 font-semibold" type="submit">Submit answers</button>
+  </form>
+</div>
+{% endblock %}

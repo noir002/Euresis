@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Handover queue{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Handover queue</h1>
+<p class="text-sm text-slate-500 mb-4">Approved claims ready for physical handover.</p>
+
+<div class="flex gap-2 mb-6 flex-wrap">
+  <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5">Custody intake</a>
+  <a href="{% url 'custody:claims_review' %}" class="neo-btn px-3 py-1.5">Claims review</a>
+  <a href="{% url 'custody:handover_list' %}" class="neo-btn px-3 py-1.5 text-indigo-700">Handover</a>
+  <a href="{% url 'custody:disposal_list' %}" class="neo-btn px-3 py-1.5">Disposal</a>
+</div>
+
+<div class="space-y-3">
+  {% for claim in claims %}
+    <div class="neo p-4 flex justify-between items-center">
+      <div>
+        <p class="font-medium">{{ claim.found_item.title }} <span class="text-xs text-slate-400">{{ claim.found_item.item_code }}</span></p>
+        <p class="text-sm text-slate-500">Claimant: {{ claim.claimant.username }} ({{ claim.claimant.email }})</p>
+      </div>
+      <a href="{% url 'custody:handover_detail' claim.pk %}" class="neo-btn px-3 py-1.5 text-sm">Process handover</a>
+    </div>
+  {% empty %}
+    <p class="text-slate-500">No approved claims waiting for handover.</p>
+  {% endfor %}
+</div>
+{% endblock %}

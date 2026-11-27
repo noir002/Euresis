@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Report {{ kind }}{% endblock %}
+{% block content %}
+<div class="neo max-w-xl mx-auto p-6">
+  <h1 class="text-xl font-bold mb-4 text-slate-800">
+    {% if kind == 'LOST' %}Report a Lost item{% else %}Report a Found item{% endif %}
+  </h1>
+  <form method="post" enctype="multipart/form-data" class="space-y-3">
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Photos (up to 3, images only, max 5 MB each)</label>
+      <input type="file" name="photos" accept="image/*" capture="environment" multiple>
+    </div>
+
+    {% if kind == 'FOUND' %}
+      <div class="neo-inset p-3 space-y-2">
+        <p class="text-sm font-medium">Private verification questions (fill at least 2 — the claimant must answer these to prove ownership)</p>
+        {% for i in pair_range %}
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" name="question_{{ i }}" placeholder="Question {{ i }} (e.g. 'Lock screen wallpaper?')">
+            <input type="text" name="answer_{{ i }}" placeholder="Answer {{ i }}">
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <button class="neo-btn w-full py-2 font-semibold" type="submit">Submit report</button>
+  </form>
+</div>
+{% endblock %}

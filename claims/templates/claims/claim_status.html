@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load euresis_extras %}
+{% block title %}Claim status{% endblock %}
+{% block content %}
+<div class="neo max-w-lg mx-auto p-6 text-center">
+  <h1 class="text-xl font-bold text-slate-800 mb-2">Claim on {{ item.item_code }}</h1>
+  <span class="badge {{ claim.status|status_badge }} text-base">{{ claim.get_status_display }}</span>
+  <p class="text-sm text-slate-500 mt-4">Security will review your claim and notify you when it's ready for handover.</p>
+  <a href="{% url 'dashboard' %}" class="neo-btn inline-block mt-4 px-4 py-2">Back to dashboard</a>
+</div>
+{% endblock %}

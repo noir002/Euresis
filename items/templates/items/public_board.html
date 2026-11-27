@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load euresis_extras %}
+{% block title %}Found items board{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-4">Found items</h1>
+
+<form method="get" class="neo p-4 mb-6 grid grid-cols-1 sm:grid-cols-4 gap-3">
+  <input type="text" name="q" placeholder="Search title/description" value="{{ query }}" class="sm:col-span-2">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}
+      <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="location">
+    <option value="">All locations</option>
+    {% for l in locations %}
+      <option value="{{ l.id }}" {% if selected_location == l.id|stringformat:"s" %}selected{% endif %}>{{ l }}</option>
+    {% endfor %}
+  </select>
+  <button class="neo-btn px-4 py-2 sm:col-span-4 font-semibold" type="submit">Search</button>
+</form>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for item in page_obj %}
+    <div class="neo p-4 flex flex-col gap-2">
+      {% with photo=item.photos.first %}
+        {% if photo %}
+          <img src="{{ photo.image.url }}" class="rounded-xl h-40 w-full object-cover" alt="{{ item.title }}">
+        {% else %}
+          <div class="rounded-xl h-40 w-full bg-slate-200 flex items-center justify-center text-slate-400 text-sm">No photo</div>
+        {% endif %}
+      {% endwith %}
+      <div class="flex justify-between items-start">
+        <h2 class="font-semibold text-slate-800">{{ item.title }}</h2>
+        <span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span>
+      </div>
+      <p class="text-xs text-slate-400">{{ item.item_code }}</p>
+      <p class="text-sm text-slate-500">{{ item.category|default:"Uncategorised" }}
+        {% if item.location %} · {{ item.location.parent|default:item.location }}{% endif %}
+        · {{ item.created_at|date:"d M Y" }}</p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'claim_item' item.pk %}" class="neo-btn text-center py-1.5 text-sm font-medium mt-2">Claim this item</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="neo-btn text-center py-1.5 text-sm font-medium mt-2">Login to claim</a>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="text-slate-500 col-span-full">No found items match your search.</p>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+  <div class="flex gap-2 mt-6 justify-center">
+    {% if page_obj.has_previous %}<a class="neo-btn px-3 py-1.5" href="?page={{ page_obj.previous_page_number }}">Prev</a>{% endif %}
+    <span class="px-3 py-1.5">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="neo-btn px-3 py-1.5" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+  </div>
+{% endif %}
+{% endblock %}
