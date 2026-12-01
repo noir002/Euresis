@@ -1,89 +1,174 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
 <title>{% block title %}Euresis{% endblock %} · Euresis</title>
-<script src="https://cdn.tailwindcss.com/3.4.10"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"inverse-on-surface":"#f4f0eb","tertiary-fixed":"#e5e3d8","on-secondary-container":"#636262","primary-fixed":"#c0f43c","error":"#ba1a1a","on-surface-variant":"#434935","surface":"#fdf9f4","surface-container":"#f1ede8","on-error-container":"#93000a","on-error":"#ffffff","on-tertiary-container":"#64645b","on-surface":"#1c1c19","primary-container":"#bef23a","primary":"#4d6700","surface-container-low":"#f7f3ee","secondary-container":"#e2dfde","primary-fixed-dim":"#a5d719","on-tertiary-fixed-variant":"#47473f","tertiary":"#5f5f56","on-secondary":"#ffffff","secondary":"#5f5e5e","surface-bright":"#fdf9f4","error-container":"#ffdad6","surface-container-high":"#ece7e3","secondary-fixed-dim":"#c8c6c5","outline-variant":"#c4c9af","on-tertiary-fixed":"#1b1c15","outline":"#747a63","inverse-primary":"#a5d719","on-primary-container":"#516c00","surface-variant":"#e6e2dd","on-primary-fixed-variant":"#394d00","surface-dim":"#ddd9d5","on-primary-fixed":"#151f00","tertiary-container":"#e3e1d6","tertiary-fixed-dim":"#c8c7bc","inverse-surface":"#31302d","on-secondary-fixed":"#1c1b1b","on-background":"#1c1c19","on-primary":"#ffffff","surface-tint":"#4d6700","on-secondary-fixed-variant":"#474746","on-tertiary":"#ffffff","secondary-fixed":"#e5e2e1","background":"#fdf9f4","surface-container-lowest":"#ffffff","surface-container-highest":"#e6e2dd"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"gutter-mobile":"0.75rem","margin-mobile":"1rem","margin":"2rem","space-lg":"1.5rem","gutter":"1.25rem","space-md":"1rem","space-xl":"2.5rem","space-sm":"0.5rem","space-xs":"0.25rem"},fontFamily:{"headline-lg":["Plus Jakarta Sans"],"body-lg":["Inter"],"display-lg":["Plus Jakarta Sans"],"label-mono":["Inter"],"headline-lg-mobile":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"label-sm":["Inter"],"display-lg-mobile":["Plus Jakarta Sans"],"body-sm":["Inter"],"body-md":["Inter"],"label-md":["Inter"]},fontSize:{"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"display-lg":["56px",{"lineHeight":"64px","letterSpacing":"-0.03em","fontWeight":"800"}],"label-mono":["12px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"500"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"-0.005em","fontWeight":"600"}],"label-sm":["12px",{"lineHeight":"16px","letterSpacing":"0.04em","fontWeight":"700"}],"display-lg-mobile":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"800"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["14px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}]}}}};</script>
 <style>
+  @layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
+  ::-webkit-scrollbar{display:none;}
+
+  /* --- Legacy "neomorphic" compat layer: still used by pages not yet restyled to the
+     Eurasis brand (dashboards, forms, claim/security flows). Safe to delete page-by-page
+     as each is rebuilt in its own phase; see docs/UI_GUIDE.md. --- */
   :root {
-    --bg: #e6e9ef;
-    --shadow-light: #ffffff;
-    --shadow-dark: #b8bcc7;
+    --neo-bg: #e6e9ef;
+    --neo-light: #ffffff;
+    --neo-dark: #b8bcc7;
   }
-  body { background: var(--bg); }
   .neo {
-    background: var(--bg);
+    background: var(--neo-bg);
     border-radius: 1rem;
-    box-shadow: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+    box-shadow: 8px 8px 16px var(--neo-dark), -8px -8px 16px var(--neo-light);
   }
   .neo-inset {
-    background: var(--bg);
+    background: var(--neo-bg);
     border-radius: 0.75rem;
-    box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    box-shadow: inset 4px 4px 8px var(--neo-dark), inset -4px -4px 8px var(--neo-light);
   }
   .neo-btn {
-    background: var(--bg);
+    background: var(--neo-bg);
     border-radius: 0.75rem;
-    box-shadow: 4px 4px 10px var(--shadow-dark), -4px -4px 10px var(--shadow-light);
+    box-shadow: 4px 4px 10px var(--neo-dark), -4px -4px 10px var(--neo-light);
     transition: box-shadow .15s ease, transform .1s ease;
   }
-  .neo-btn:hover { box-shadow: 2px 2px 6px var(--shadow-dark), -2px -2px 6px var(--shadow-light); }
-  .neo-btn:active { box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light); transform: translateY(1px); }
-  input, select, textarea {
-    background: var(--bg) !important;
-    box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+  .neo-btn:hover { box-shadow: 2px 2px 6px var(--neo-dark), -2px -2px 6px var(--neo-light); }
+  .neo-btn:active { box-shadow: inset 3px 3px 6px var(--neo-dark), inset -3px -3px 6px var(--neo-light); transform: translateY(1px); }
+  main input, main select, main textarea {
+    background: var(--neo-bg) !important;
+    box-shadow: inset 3px 3px 6px var(--neo-dark), inset -3px -3px 6px var(--neo-light);
     border: none !important;
     border-radius: 0.6rem;
     padding: 0.5rem 0.75rem;
     width: 100%;
     outline: none;
   }
-  input[type="checkbox"], input[type="radio"] { width: auto; }
+  main input[type="checkbox"], main input[type="radio"] { width: auto; }
   .badge { border-radius: 9999px; padding: 0.15rem 0.7rem; font-size: 0.72rem; font-weight: 600; letter-spacing: .02em; }
+  {% block extra_css %}{% endblock %}
 </style>
 </head>
-<body class="min-h-screen text-slate-700">
+<body class="bg-surface font-body-md text-on-surface{% block body_class %}{% endblock %}">
 
-<nav class="neo mx-3 mt-3 sm:mx-6 sm:mt-6 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-  <a href="{% url 'public_board' %}" class="text-xl font-bold text-slate-800">🔎 Euresis</a>
-  <div class="flex flex-wrap items-center gap-2 text-sm">
-    <a href="{% url 'public_board' %}" class="neo-btn px-3 py-1.5">Board</a>
-    {% if user.is_authenticated %}
-      <a href="{% url 'report_lost' %}" class="neo-btn px-3 py-1.5">Report Lost</a>
-      <a href="{% url 'report_found' %}" class="neo-btn px-3 py-1.5">Report Found</a>
-      <a href="{% url 'dashboard' %}" class="neo-btn px-3 py-1.5">My Dashboard</a>
-      {% if user.is_security %}
-        <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5 text-indigo-700">Security</a>
+<header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<div class="h-20 max-w-[1280px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-gutter">
+
+  <a href="{% url 'home' %}" class="flex items-center gap-space-md">
+    <img alt="LPU Logo" class="h-9 w-9 object-contain mr-1" src="{% static 'images/lpu-logo.png' %}">
+    <div class="flex flex-col">
+      <span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Eurasis</span>
+      <span class="font-label-mono text-[10px] text-on-surface-variant uppercase tracking-wider hidden sm:inline-block">Lovely Professional University Official Campus Portal</span>
+    </div>
+  </a>
+
+  <div class="hidden xl:flex items-center bg-inverse-surface rounded-full px-space-md py-space-xs">
+    <nav class="flex items-center gap-space-xs">
+      <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'home' %}#how-it-works">HOW IT WORKS</a>
+      <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'public_board' %}">BROWSE FOUND</a>
+      {% if user.is_authenticated %}
+        {% if not user.is_administrator %}
+          <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'report_lost' %}">REPORT LOST</a>
+          <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'report_found' %}">REPORT FOUND</a>
+        {% endif %}
+        <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'dashboard' %}">DASHBOARD</a>
+        {% if user.is_security %}
+          <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'custody:custody_list' %}">SECURITY DESK</a>
+        {% endif %}
+        {% if user.is_administrator %}
+          <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'reports:admin_reports' %}">REPORTS</a>
+          <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="/admin/">ADMIN</a>
+        {% endif %}
+      {% else %}
+        <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'home' %}#faqs">FAQS</a>
       {% endif %}
-      {% if user.is_administrator %}
-        <a href="{% url 'reports:admin_reports' %}" class="neo-btn px-3 py-1.5 text-indigo-700">Reports</a>
-        <a href="/admin/" class="neo-btn px-3 py-1.5 text-indigo-700">Admin</a>
+    </nav>
+  </div>
+
+  <div class="flex items-center gap-space-md">
+    {% if user.is_authenticated %}
+      {% if not user.is_administrator %}
+        <a class="hidden sm:inline-flex items-center justify-center bg-primary-container text-on-primary-container font-label-md text-label-md px-space-md py-space-xs rounded-lg shadow-[2px_2px_0px_#1c1c19] hover:bg-primary-fixed hover:text-on-primary-fixed transition-all" href="{% url 'report_lost' %}" style="background-color: rgb(241, 90, 36) !important; color: rgb(255, 255, 255) !important;">REPORT AN ITEM -&gt;</a>
       {% endif %}
       <form method="post" action="{% url 'accounts:logout' %}" class="inline">
         {% csrf_token %}
-        <button class="neo-btn px-3 py-1.5" type="submit">Logout ({{ user.username }})</button>
+        <button type="submit" class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface hidden sm:inline">Logout</button>
       </form>
+      <a href="{% url 'dashboard' %}" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0" title="{{ user.get_username }}">
+        <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+      </a>
     {% else %}
-      <a href="{% url 'accounts:login' %}" class="neo-btn px-3 py-1.5">Login</a>
-      <a href="{% url 'accounts:register' %}" class="neo-btn px-3 py-1.5">Register</a>
+      <a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface px-space-sm" href="{% url 'accounts:login' %}">LOGIN</a>
+      <a class="inline-flex items-center justify-center bg-primary-container text-on-primary-container font-label-md text-label-md px-space-md py-space-xs rounded-lg shadow-[2px_2px_0px_#1c1c19] hover:bg-primary-fixed hover:text-on-primary-fixed transition-all" href="{% url 'accounts:register' %}" style="background-color: rgb(241, 90, 36) !important; color: rgb(255, 255, 255) !important;">REGISTER</a>
     {% endif %}
   </div>
-</nav>
 
-<main class="max-w-5xl mx-auto px-3 sm:px-6 py-6">
-  {% if messages %}
-    <div class="space-y-2 mb-4">
-      {% for message in messages %}
-        <div class="neo px-4 py-2 text-sm {% if message.tags == 'error' %}text-red-600{% elif message.tags == 'success' %}text-emerald-600{% else %}text-amber-600{% endif %}">
-          {{ message }}
-        </div>
-      {% endfor %}
-    </div>
-  {% endif %}
+</div>
+</header>
 
-  {% block content %}{% endblock %}
+<main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]">
+<div class="flex flex-col w-full overflow-hidden text-on-surface">
+
+{% if messages %}
+  <div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin pt-space-md space-y-2">
+    {% include "partials/_messages.html" %}
+  </div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+</div>
 </main>
 
+<footer class="w-full bg-surface-container py-space-xl shadow-[0_-1px_4px_rgba(0,0,0,0.03)]">
+<div class="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-lg">
+<div class="space-y-space-xs">
+<img alt="LPU Logo" class="h-10 w-10 object-contain mb-2" src="{% static 'images/lpu-logo.png' %}">
+<span class="font-headline-sm text-headline-sm text-on-surface">Eurasis</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Centralized recovery ecosystem engineered for Lovely Professional University student community and campus security.</p>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface uppercase mb-space-sm">University Verification Hubs</h4>
+<ul class="font-body-sm text-body-sm text-on-surface-variant space-y-space-xs">
+<li>Uni-Mall Operations Desk (Ground Floor)</li>
+<li>Block 34 Helpdesk &amp; Registry</li>
+<li>Central Library Main Circulation Counter</li>
+<li>Division of Student Welfare (DSW)</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface uppercase mb-space-sm">Direct Assistance</h4>
+<ul class="font-body-sm text-body-sm text-on-surface-variant space-y-space-xs">
+<li>Campus Security: Ext. 1092 / 1093</li>
+<li>DSW Lost &amp; Found: Ext. 4401</li>
+<li>Inquiry: lostfound@lpu.co.in</li>
+<li>Available: Mon-Sat, 09:00 - 18:00 IST</li>
+</ul>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface uppercase mb-space-sm">Quick Navigation</h4>
+<ul class="font-body-sm text-body-sm text-on-surface-variant space-y-space-xs">
+<li><a class="hover:text-on-surface transition-colors" href="{% url 'home' %}#how-it-works">Operational Protocol</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="{% url 'public_board' %}">Live Found Inventory</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="{% url 'home' %}#campus-hubs">Drop-off Locations</a></li>
+<li><a class="hover:text-on-surface transition-colors" href="{% url 'home' %}#faqs">Verification Policies</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm font-label-mono text-label-mono text-on-surface-variant">
+<p>© 2024 Lovely Professional University. Eurasis Student Logistics Protocol. All rights reserved.</p>
+<p>Official LPU Campus Portal • Safety &amp; Welfare Division</p>
+</div>
+</div>
+</footer>
+
+{% block extra_js %}{% endblock %}
 </body>
 </html>

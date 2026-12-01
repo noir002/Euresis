@@ -1,0 +1,15 @@
+{% comment %}
+Renders Django's messages framework output as dismissible alert chips in the Eurasis style.
+Include wherever `messages` may be in context (base.html already includes it once per page).
+{% endcomment %}
+{% for message in messages %}
+<div class="rounded-xl px-4 py-3 text-sm font-medium flex items-start gap-2
+  {% if message.tags == 'error' %}bg-error-container text-on-error-container
+  {% elif message.tags == 'success' %}bg-primary-container/15 text-on-surface border border-primary-container
+  {% else %}bg-surface-container-high text-on-surface{% endif %}">
+  <span class="material-symbols-outlined text-[18px] shrink-0">
+    {% if message.tags == 'error' %}error{% elif message.tags == 'success' %}check_circle{% else %}info{% endif %}
+  </span>
+  <span>{{ message }}</span>
+</div>
+{% endfor %}

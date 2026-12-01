@@ -1,0 +1,6 @@
+{% comment %}
+Usage: {% include "partials/_status_badge.html" with status=item.status display=item.get_status_display %}
+`status` is the raw choice value (used to pick a colour); `display` is the human-readable label.
+{% endcomment %}
+{% load euresis_extras %}
+<span class="badge {{ status|status_badge }}">{{ display }}</span>

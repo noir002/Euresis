@@ -1,11 +1,16 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib.auth.models import Group
+from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from accounts.models import User
 from items.crypto import encrypt_answer
 from items.matching import run_matching_for_item
-from items.models import Category, Item, Location, PrivateDetail
+from items.models import Category, Item, ItemPhoto, Location, PrivateDetail
+from items.services import process_photo
 
 DEMO_PASSWORD = 'demo1234'
 
@@ -111,7 +116,7 @@ class Command(BaseCommand):
                 reporter=reporter,
             )
 
-        def found(title, description, colour, brand, category, location, days_ago, reporter, qa_pairs):
+        def found(title, description, colour, brand, category, location, days_ago, reporter, qa_pairs, photo_name=None):
             item = Item.objects.create(
                 kind=Item.KIND_FOUND, title=title, description=description, colour=colour, brand=brand,
                 category=category, location=location, event_time=now - timezone.timedelta(days=days_ago),
@@ -119,6 +124,12 @@ class Command(BaseCommand):
             )
             for label, answer in qa_pairs:
                 PrivateDetail.objects.create(item=item, question_label=label, answer_encrypted=encrypt_answer(answer))
+            if photo_name:
+                source = Path(settings.BASE_DIR) / 'static' / 'images' / photo_name
+                if source.exists():
+                    with open(source, 'rb') as f:
+                        processed = process_photo(File(f, name=photo_name))
+                        ItemPhoto.objects.create(item=item, image=processed)
             return item
 
         l1 = lost('Black Dell laptop', 'Lost near the reading hall, has a sticker on the lid.',
@@ -138,12 +149,12 @@ class Command(BaseCommand):
               'Black', 'Dell', cats['laptop'], locs['library'], 4, users['student2'], [
                   ('What sticker is on the laptop lid?', 'Linux penguin sticker'),
                   ('Is the charger with it?', 'No charger just the laptop'),
-              ])
+              ], photo_name='item-macbook.jpg')
         found('Blue bottle found at sports complex', 'Found near the basketball court.',
               'Blue', 'Hydro Flask', cats['bottles'], locs['sports_complex'], 2, users['security'], [
                   ("What's on the bottle cap?", 'Nothing, plain cap'),
                   ('Any stickers on the bottle?', 'A small flower sticker'),
-              ])
+              ], photo_name='item-bottle.jpg')
         found('White phone found near Block 32', 'Found on the ground near the hostel entrance.',
               'White', 'Apple', cats['phone'], locs['block32'], 5, users['student2'], [
                   ("What color is the phone case?", 'Clear case'),
@@ -153,7 +164,7 @@ class Command(BaseCommand):
               '', '', cats['id_card'], locs['main_gate'], 3, users['security'], [
                   ('What name is printed on the ID?', 'Student One'),
                   ("What does the ID number start with?", 'Starts with 12'),
-              ])
+              ], photo_name='item-wallet.jpg')
         found('Grey jacket found at girls hostel', 'Found hanging on a common-room chair.',
               'Grey', '', cats['clothing'], locs['girls_hostel'], 2, users['student2'], [
                   ('What color is the jacket lining?', 'Checked red lining'),

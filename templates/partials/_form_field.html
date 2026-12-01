@@ -1,0 +1,10 @@
+{% comment %}
+Usage: {% include "partials/_form_field.html" with field=form.title %}
+Renders a label, the widget, and any validation errors for one bound form field.
+{% endcomment %}
+<div>
+  <label class="block text-sm font-medium mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field }}
+  {% if field.help_text %}<p class="text-xs text-slate-400 mt-1">{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
+</div>

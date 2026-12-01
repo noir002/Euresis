@@ -1,21 +1,29 @@
 """
-Django settings for euresis project.
+Django settings for the Euresis project.
+
+Every value that differs between dev/staging/production is read from the environment
+(via django-environ), never hard-coded. See .env.example for the full list.
 """
 
-import os
 from pathlib import Path
-from urllib.parse import urlparse
-from dotenv import load_dotenv
+
+import dj_database_url
+import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-load_dotenv(BASE_DIR / '.env')
+env = environ.Env(
+    DEBUG=(bool, True),
+)
+environ.Env.read_env(BASE_DIR / '.env')
 
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-change-me-in-production')
+SECRET_KEY = env('SECRET_KEY', default='django-insecure-change-me-in-production')
+DEBUG = env.bool('DEBUG', default=True)
 
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['*'] if DEBUG else [])
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS', default=[])
 
-ALLOWED_HOSTS = ['*']
+SITE_URL = env('SITE_URL', default='http://127.0.0.1:8000')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -25,15 +33,20 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'core',
     'accounts',
+    'catalog',
     'items',
+    'matching',
     'claims',
     'custody',
+    'notifications',
     'reports',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -62,26 +75,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'euresis.wsgi.application'
 
-
-def _database_from_url(url):
-    parsed = urlparse(url)
-    if parsed.scheme not in ('postgres', 'postgresql'):
-        return None
-    return {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': parsed.path.lstrip('/'),
-        'USER': parsed.username or '',
-        'PASSWORD': parsed.password or '',
-        'HOST': parsed.hostname or '',
-        'PORT': parsed.port or '',
-    }
-
-
-DATABASE_URL = os.environ.get('DATABASE_URL', '')
-_db = _database_from_url(DATABASE_URL) if DATABASE_URL else None
+DATABASE_URL = env('DATABASE_URL', default='')
 
 DATABASES = {
-    'default': _db or {
+    'default': dj_database_url.parse(DATABASE_URL) if DATABASE_URL else {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
@@ -103,6 +100,16 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else []
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage' if not DEBUG
+        else 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    },
+}
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -111,19 +118,31 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard'
-LOGOUT_REDIRECT_URL = 'public_board'
+LOGOUT_REDIRECT_URL = 'home'
 
-# Email (console backend for dev demo)
-EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
-EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
-EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 25))
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'euresis@campus.local')
+# Email (console backend for dev demo; real SMTP in staging/production via env)
+EMAIL_BACKEND = env('EMAIL_BACKEND', default='django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = env('EMAIL_HOST', default='localhost')
+EMAIL_PORT = env.int('EMAIL_PORT', default=25)
+EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=False)
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='euresis@campus.local')
 
-# Fernet key for encrypting PrivateDetail answers
-FERNET_KEY = os.environ.get('FERNET_KEY', '')
+# Fernet key for encrypting PrivateDetail answers (core/crypto.py)
+FERNET_KEY = env('FERNET_KEY', default='')
 
 MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB
 MAX_PHOTOS_PER_ITEM = 3
 MAX_IMAGE_DIMENSION = 1280
+
+# Production-only hardening (Phase 8.3); harmless no-ops while DEBUG=True.
+if not DEBUG:
+    SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = env.int('SECURE_HSTS_SECONDS', default=3600)
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    X_FRAME_OPTIONS = 'DENY'
+    SECURE_CONTENT_TYPE_NOSNIFF = True
