@@ -16,7 +16,7 @@
     <div class="neo p-4 flex justify-between items-center">
       <div>
         <p class="font-medium">{{ claim.found_item.title }} <span class="text-xs text-slate-400">{{ claim.found_item.item_code }}</span></p>
-        <p class="text-sm text-slate-500">Claimant: {{ claim.claimant.username }} ({{ claim.claimant.email }})</p>
+        <p class="text-sm text-slate-500">Claimant: {{ claim.claimant.get_full_name }} ({{ claim.claimant.email }})</p>
       </div>
       <a href="{% url 'custody:handover_detail' claim.pk %}" class="neo-btn px-3 py-1.5 text-sm">Process handover</a>
     </div>

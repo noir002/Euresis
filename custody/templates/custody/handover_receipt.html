@@ -6,7 +6,7 @@
   <table class="w-full text-sm">
     <tr><td class="py-1 text-slate-500">Item code</td><td class="py-1 font-medium">{{ claim.found_item.item_code }}</td></tr>
     <tr><td class="py-1 text-slate-500">Title</td><td class="py-1 font-medium">{{ claim.found_item.title }}</td></tr>
-    <tr><td class="py-1 text-slate-500">Claimant</td><td class="py-1 font-medium">{{ claim.claimant.username }} ({{ claim.claimant.email }})</td></tr>
+    <tr><td class="py-1 text-slate-500">Claimant</td><td class="py-1 font-medium">{{ claim.claimant.get_full_name }} ({{ claim.claimant.email }})</td></tr>
     <tr><td class="py-1 text-slate-500">Officer</td><td class="py-1 font-medium">{{ handover.officer }}</td></tr>
     <tr><td class="py-1 text-slate-500">ID checked</td><td class="py-1 font-medium">{{ handover.id_checked|yesno:"Yes,No" }}</td></tr>
     <tr><td class="py-1 text-slate-500">Completed at</td><td class="py-1 font-medium">{{ handover.completed_at }}</td></tr>

@@ -7,9 +7,10 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from accounts.models import User
+from catalog.models import Category, Location
 from items.crypto import encrypt_answer
 from items.matching import run_matching_for_item
-from items.models import Category, Item, ItemPhoto, Location, PrivateDetail
+from items.models import Item, ItemPhoto, PrivateDetail
 from items.services import process_photo
 
 DEMO_PASSWORD = 'demo1234'
@@ -84,21 +85,22 @@ class Command(BaseCommand):
         security_group, _ = Group.objects.get_or_create(name='Security')
         admin_group, _ = Group.objects.get_or_create(name='Administrator')
 
-        def user(username, email, reg_no, phone, groups, superuser=False):
-            u, created = User.objects.get_or_create(username=username, defaults={
-                'email': email, 'reg_no': reg_no, 'phone': phone,
+        def user(email, full_name, reg_no, phone, groups, superuser=False):
+            u, created = User.objects.get_or_create(email=email, defaults={
+                'full_name': full_name, 'reg_no': reg_no, 'phone': phone,
                 'is_staff': superuser, 'is_superuser': superuser,
             })
             if created:
+                u.accept_privacy_notice()
                 u.set_password(DEMO_PASSWORD)
                 u.save()
                 u.groups.add(*groups)
             return u
 
-        student1 = user('student1', 'student1@lpu.in', '12012345', '9000000001', [student_staff])
-        student2 = user('student2', 'student2@lpu.in', '12012346', '9000000002', [student_staff])
-        security = user('security', 'security@lpu.in', '', '9000000003', [security_group])
-        admin = user('admin', 'admin@lpu.in', '', '9000000004', [admin_group], superuser=True)
+        student1 = user('student1@lpu.in', 'Student One', '12012345', '9000000001', [student_staff])
+        student2 = user('student2@lpu.in', 'Student Two', '12012346', '9000000002', [student_staff])
+        security = user('security@lpu.in', 'Security Officer', '', '9000000003', [security_group])
+        admin = user('admin@lpu.in', 'Admin User', '', '9000000004', [admin_group], superuser=True)
 
         return {'student1': student1, 'student2': student2, 'security': security, 'admin': admin}
 

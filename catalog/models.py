@@ -11,7 +11,12 @@ class Category(models.Model):
         verbose_name_plural = 'categories'
         ordering = ['name']
         constraints = [
-            models.UniqueConstraint(fields=['name', 'parent'], name='unique_category_name_per_parent'),
+            # NULL != NULL in SQL, so a plain (name, parent) constraint would let two top-level
+            # categories share a name. Split it into a top-level case and a nested case.
+            models.UniqueConstraint(fields=['name'], condition=models.Q(parent__isnull=True),
+                                     name='unique_category_name_top_level'),
+            models.UniqueConstraint(fields=['name', 'parent'], condition=models.Q(parent__isnull=False),
+                                     name='unique_category_name_per_parent'),
         ]
 
     def delete(self, *args, **kwargs):
@@ -42,7 +47,10 @@ class Location(models.Model):
     class Meta:
         ordering = ['name']
         constraints = [
-            models.UniqueConstraint(fields=['name', 'parent'], name='unique_location_name_per_parent'),
+            models.UniqueConstraint(fields=['name'], condition=models.Q(parent__isnull=True),
+                                     name='unique_location_name_top_level'),
+            models.UniqueConstraint(fields=['name', 'parent'], condition=models.Q(parent__isnull=False),
+                                     name='unique_location_name_per_parent'),
         ]
 
     def delete(self, *args, **kwargs):

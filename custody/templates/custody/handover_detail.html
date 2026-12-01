@@ -4,7 +4,7 @@
 <div class="neo max-w-lg mx-auto p-6 space-y-5">
   <div>
     <h1 class="text-xl font-bold text-slate-800">Handover · {{ claim.found_item.item_code }}</h1>
-    <p class="text-sm text-slate-500">{{ claim.found_item.title }} → {{ claim.claimant.username }} ({{ claim.claimant.email }})</p>
+    <p class="text-sm text-slate-500">{{ claim.found_item.title }} → {{ claim.claimant.get_full_name }} ({{ claim.claimant.email }})</p>
   </div>
 
   <form method="post">

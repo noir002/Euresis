@@ -19,7 +19,7 @@
         {% for claim in claims %}
           <div class="neo-inset p-3 flex justify-between items-center">
             <div>
-              <p class="font-medium">{{ claim.claimant.username }} <span class="text-xs text-slate-400">score {{ claim.score|floatformat:2 }}</span></p>
+              <p class="font-medium">{{ claim.claimant.get_full_name }} <span class="text-xs text-slate-400">score {{ claim.score|floatformat:2 }}</span></p>
               <p class="text-xs text-slate-400">{{ claim.claimant.email }}</p>
             </div>
             <div class="flex gap-2">

@@ -60,12 +60,14 @@ Visit http://127.0.0.1:8000/
 
 ## Demo accounts (password: `demo1234`)
 
-| Username   | Email               | Role                     |
-|------------|---------------------|--------------------------|
-| `student1` | student1@lpu.in     | Student/Staff            |
-| `student2` | student2@lpu.in     | Student/Staff            |
-| `security` | security@lpu.in     | Security                 |
-| `admin`    | admin@lpu.in        | Administrator (superuser)|
+Login is by email, not username.
+
+| Email               | Full name        | Role                     |
+|---------------------|------------------|--------------------------|
+| student1@lpu.in     | Student One      | Student/Staff            |
+| student2@lpu.in     | Student Two      | Student/Staff            |
+| security@lpu.in     | Security Officer | Security                 |
+| admin@lpu.in        | Admin User       | Administrator (superuser)|
 
 ## Running tests
 
