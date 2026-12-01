@@ -1,11 +1,10 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-
-from django.conf import settings
 
 from accounts.decorators import security_required
 from claims.models import Claim
@@ -63,17 +62,26 @@ def custody_log(request, item_pk):
     return render(request, 'custody/custody_log.html', {'item': item, 'form': form})
 
 
+REVIEWABLE_Q = Q(status='PASSED') | Q(status='SUBMITTED', verify_in_person=True)
+
+
 @login_required
 @security_required
 def claims_review(request):
     items_with_claims = (
-        Item.objects.filter(kind=Item.KIND_FOUND, claims__status='PASSED')
+        Item.objects.filter(kind=Item.KIND_FOUND)
+        .filter(Q(claims__status='PASSED') | Q(claims__status='SUBMITTED', claims__verify_in_person=True))
         .distinct()
         .prefetch_related('claims')
     )
     groups = []
     for item in items_with_claims:
-        claims = item.claims.filter(status='PASSED').select_related('claimant').order_by('-score')
+        claims = (
+            item.claims.filter(REVIEWABLE_Q)
+            .select_related('claimant')
+            .prefetch_related('verification_answers__private_detail')
+            .order_by('-score')
+        )
         groups.append((item, claims))
     return render(request, 'custody/claims_review.html', {'groups': groups})
 
@@ -85,23 +93,47 @@ def claim_decide(request, claim_pk, decision):
         messages.error(request, 'Invalid request.')
         return redirect('custody:claims_review')
     claim = get_object_or_404(Claim, pk=claim_pk)
+    reason = request.POST.get('reason', '').strip()
+    now = timezone.now()
 
-    with transaction.atomic():
-        item = Item.objects.select_for_update().get(pk=claim.found_item_id)
-        claim = Claim.objects.select_for_update().get(pk=claim.pk)
-        if decision == 'approve':
-            claim.status = 'APPROVED'
-            claim.save(update_fields=['status'])
-            Claim.objects.filter(found_item=item, status='PASSED').exclude(pk=claim.pk).update(status='REJECTED')
-            for other in Claim.objects.filter(found_item=item, status='REJECTED'):
-                notify(other.claimant, f'Your claim on {item.item_code} was rejected by security.')
-            notify(claim.claimant, f'Your claim on {item.item_code} was approved! Visit security for handover.')
-            log_action(request.user, 'claim_approve', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
-        else:
+    if decision == 'approve':
+        try:
+            with transaction.atomic():
+                # select_for_update() makes a concurrent approval wait here on Postgres; the
+                # UniqueConstraint below is what actually guarantees correctness everywhere,
+                # including SQLite, where select_for_update() is a documented no-op.
+                item = Item.objects.select_for_update().get(pk=claim.found_item_id)
+                updated = Claim.objects.filter(pk=claim.pk).filter(REVIEWABLE_Q).update(
+                    status='APPROVED', decided_by=request.user, decided_at=now,
+                )
+                if not updated:
+                    messages.error(request, 'This claim was already decided.')
+                    return redirect('custody:claims_review')
+                claim.refresh_from_db()
+
+                siblings = list(Claim.objects.filter(found_item=item).filter(REVIEWABLE_Q).exclude(pk=claim.pk))
+                for other in siblings:
+                    other.status = 'REJECTED'
+                    other.decided_by = request.user
+                    other.decided_at = now
+                    other.reject_reason = 'Another claim was approved.'
+                    other.save(update_fields=['status', 'decided_by', 'decided_at', 'reject_reason'])
+                    notify(other.claimant, f'Your claim on {item.item_code} was rejected by security.')
+        except IntegrityError:
+            messages.error(request, 'Another officer already approved a different claim on this item.')
+            return redirect('custody:claims_review')
+
+        notify(claim.claimant, f'Your claim on {item.item_code} was approved! Visit security for handover.')
+        log_action(request.user, 'claim_approve', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
+    else:
+        with transaction.atomic():
             claim.status = 'REJECTED'
-            claim.save(update_fields=['status'])
-            notify(claim.claimant, f'Your claim on {item.item_code} was rejected by security.')
-            log_action(request.user, 'claim_reject', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
+            claim.decided_by = request.user
+            claim.decided_at = now
+            claim.reject_reason = reason
+            claim.save(update_fields=['status', 'decided_by', 'decided_at', 'reject_reason'])
+        notify(claim.claimant, f'Your claim on {claim.found_item.item_code} was rejected by security.' + (f' Reason: {reason}' if reason else ''))
+        log_action(request.user, 'claim_reject', target_type='Item', target_id=claim.found_item.item_code, details=f'Claim #{claim.pk} ({reason})')
 
     messages.success(request, f'Claim #{claim.pk} {decision}d.')
     return redirect('custody:claims_review')

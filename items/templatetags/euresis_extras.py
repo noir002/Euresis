@@ -16,9 +16,11 @@ STATUS_COLORS = {
     'SUBMITTED': 'bg-slate-200 text-slate-700',
     'PASSED': 'bg-blue-200 text-blue-800',
     'FAILED': 'bg-red-200 text-red-800',
+    'LOCKED': 'bg-red-200 text-red-800',
     'APPROVED': 'bg-emerald-200 text-emerald-800',
     'REJECTED': 'bg-red-200 text-red-800',
     'COMPLETED': 'bg-emerald-200 text-emerald-800',
+    'WITHDRAWN': 'bg-slate-200 text-slate-700',
 }
 
 

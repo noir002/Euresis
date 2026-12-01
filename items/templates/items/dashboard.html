@@ -48,7 +48,10 @@
   </div>
 
   <div class="neo p-4 md:col-span-2">
-    <h2 class="font-semibold mb-3">My claims</h2>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-semibold">My claims</h2>
+      <a href="{% url 'my_claims' %}" class="text-indigo-700 underline text-sm">View all</a>
+    </div>
     {% for claim in my_claims %}
       <div class="neo-inset p-3 mb-2 flex justify-between items-center">
         <p>{{ claim.found_item.title }} <span class="text-xs text-slate-400">{{ claim.found_item.item_code }}</span></p>

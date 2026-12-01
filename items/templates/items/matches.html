@@ -14,7 +14,7 @@
       </div>
       <div class="text-right">
         <span class="badge bg-indigo-200 text-indigo-800">{% widthratio m.score 1 100 %}% match</span>
-        <a href="{% url 'claim_item' m.found_item.pk %}?lost_item={{ item.pk }}" class="neo-btn block mt-2 px-3 py-1 text-sm">This could be mine &rarr; Claim</a>
+        <a href="{% url 'claim_item' m.found_item.item_code %}?lost_item={{ item.pk }}" class="neo-btn block mt-2 px-3 py-1 text-sm">This could be mine &rarr; Claim</a>
         <form method="post" action="{% url 'dismiss_match' item.item_code m.pk %}" class="mt-1">
           {% csrf_token %}
           <button type="submit" class="text-xs text-slate-400 underline">Not mine</button>

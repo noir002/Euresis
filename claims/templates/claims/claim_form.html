@@ -7,6 +7,12 @@
   <form method="post" class="space-y-3">
     {% csrf_token %}
     {% if lost_item %}<input type="hidden" name="lost_item" value="{{ lost_item.pk }}">{% endif %}
+    {% if not claim %}
+      <div>
+        <label class="block text-sm font-medium mb-1">Note (optional) — why do you think this is yours?</label>
+        <textarea name="note" rows="2" maxlength="300"></textarea>
+      </div>
+    {% endif %}
     {% for detail_id, label in labels %}
       <div>
         <label class="block text-sm font-medium mb-1">{{ label }}</label>

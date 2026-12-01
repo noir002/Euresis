@@ -648,7 +648,7 @@
 </div>
 <div class="mt-3 pt-2 flex items-center justify-between font-label-mono text-xs">
 <span class="text-primary-container font-bold" style="color: rgb(241, 90, 36) !important;">{% if item.status == 'CLAIM_PENDING' %}Verification Needed{% else %}Unclaimed{% endif %}</span>
-<a class="text-inverse-on-surface hover:text-primary-container underline text-[11px]" href="{% if user.is_authenticated %}{% url 'claim_item' item.pk %}{% else %}{% url 'accounts:login' %}{% endif %}">Claim →</a>
+<a class="text-inverse-on-surface hover:text-primary-container underline text-[11px]" href="{% if user.is_authenticated %}{% url 'claim_item' item.item_code %}{% else %}{% url 'accounts:login' %}{% endif %}">Claim →</a>
 </div>
 </div>
 {% empty %}

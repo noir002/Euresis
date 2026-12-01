@@ -1,5 +1,9 @@
+import threading
+import time
+
 from django.contrib.auth.models import Group
-from django.test import TestCase
+from django.db import OperationalError, connections
+from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 from django.utils import timezone
 
@@ -44,3 +48,71 @@ class ClaimApprovalTest(TestCase):
         self.claim2.refresh_from_db()
         self.assertEqual(self.claim1.status, 'APPROVED')
         self.assertEqual(self.claim2.status, 'REJECTED')
+
+
+class ConcurrentClaimApprovalTest(TransactionTestCase):
+    """TransactionTestCase (not TestCase) so the two threads see real, separate
+    transactions instead of sharing the single outer transaction TestCase wraps
+    every test in — only then can we actually exercise the select_for_update() path."""
+
+    def setUp(self):
+        security_group, _ = Group.objects.get_or_create(name='Security')
+        self.officer = User.objects.create_user('officer@lpu.in', password='pw12345')
+        self.officer.groups.add(security_group)
+
+        finder = User.objects.create_user('finder@lpu.in', password='pw12345')
+        claimant1 = User.objects.create_user('claimant1@lpu.in', password='pw12345')
+        claimant2 = User.objects.create_user('claimant2@lpu.in', password='pw12345')
+
+        self.found_item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found bag', description='desc',
+            event_time=timezone.now(), reporter=finder, status='CLAIM_PENDING',
+        )
+        self.claim1 = Claim.objects.create(found_item=self.found_item, claimant=claimant1, status='PASSED', score=0.9)
+        self.claim2 = Claim.objects.create(found_item=self.found_item, claimant=claimant2, status='PASSED', score=0.7)
+
+    def test_only_one_concurrent_approval_wins(self):
+        # Log both clients in up front and outside the race — a session write is itself a
+        # write transaction, and racing it too would test SQLite's single-writer lock
+        # instead of the view's select_for_update() section we actually care about.
+        client_a, client_b = Client(), Client()
+        client_a.login(email='officer@lpu.in', password='pw12345')
+        client_b.login(email='officer@lpu.in', password='pw12345')
+
+        barrier = threading.Barrier(2)
+        results = {}
+
+        def approve(client, claim_pk, key):
+            barrier.wait()  # line both threads up so they hit claim_decide at nearly the same instant
+            try:
+                # SQLite's shared-cache test database serialises writers more bluntly than
+                # Postgres would (a real "database table is locked" rather than a queued
+                # wait) — retrying here only works around that test-environment quirk; the
+                # view's own transaction.atomic()+select_for_update() is what's under test.
+                for attempt in range(10):
+                    try:
+                        results[key] = client.post(reverse('custody:claim_decide', args=[claim_pk, 'approve'])).status_code
+                        break
+                    except OperationalError:
+                        if attempt == 9:
+                            raise
+                        time.sleep(0.2)
+            finally:
+                connections.close_all()  # this thread's connection must not leak into the next test
+
+        t1 = threading.Thread(target=approve, args=(client_a, self.claim1.pk, 'a'))
+        t2 = threading.Thread(target=approve, args=(client_b, self.claim2.pk, 'b'))
+        t1.start()
+        t2.start()
+        t1.join(timeout=15)
+        t2.join(timeout=15)
+
+        self.claim1.refresh_from_db()
+        self.claim2.refresh_from_db()
+        statuses = {self.claim1.status, self.claim2.status}
+
+        # Both requests "succeeded" at the HTTP level (claim_decide always redirects), but
+        # the two claims must not both end up APPROVED — exactly one wins.
+        self.assertEqual(results.get('a'), 302)
+        self.assertEqual(results.get('b'), 302)
+        self.assertEqual(statuses, {'APPROVED', 'REJECTED'})

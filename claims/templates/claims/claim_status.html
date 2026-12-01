@@ -5,7 +5,22 @@
 <div class="neo max-w-lg mx-auto p-6 text-center">
   <h1 class="text-xl font-bold text-slate-800 mb-2">Claim on {{ item.item_code }}</h1>
   <span class="badge {{ claim.status|status_badge }} text-base">{{ claim.get_status_display }}</span>
-  <p class="text-sm text-slate-500 mt-4">Security will review your claim and notify you when it's ready for handover.</p>
+  {% if claim.verify_in_person %}
+    <p class="text-sm text-slate-500 mt-4">
+      This item didn't have enough hidden details for automatic verification. Please visit campus
+      security with your student ID so they can verify you in person.
+    </p>
+  {% else %}
+    <p class="text-sm text-slate-500 mt-4">Security will review your claim and notify you when it's ready for handover.</p>
+  {% endif %}
+
+  {% if claim.is_withdrawable %}
+    <form method="post" action="{% url 'withdraw_claim' claim.pk %}" class="mt-4" onsubmit="return confirm('Withdraw this claim?');">
+      {% csrf_token %}
+      <button type="submit" class="neo-btn px-4 py-2 text-sm text-red-600">Withdraw claim</button>
+    </form>
+  {% endif %}
+
   <a href="{% url 'dashboard' %}" class="neo-btn inline-block mt-4 px-4 py-2">Back to dashboard</a>
 </div>
 {% endblock %}

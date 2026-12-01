@@ -81,6 +81,9 @@ DATABASES = {
     'default': dj_database_url.parse(DATABASE_URL) if DATABASE_URL else {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        # SQLite only allows one writer at a time; a generous busy timeout lets a second
+        # concurrent request wait for the first to finish instead of erroring immediately.
+        'OPTIONS': {'timeout': 20},
     }
 }
 

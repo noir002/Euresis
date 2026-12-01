@@ -2,7 +2,7 @@
 {% block title %}Claims review{% endblock %}
 {% block content %}
 <h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Claims review</h1>
-<p class="text-sm text-slate-500 mb-4">Claims that passed verification, grouped by item, highest score first.</p>
+<p class="text-sm text-slate-500 mb-4">Claims that passed verification (or need an in-person check), grouped by item, highest score first.</p>
 
 {% include "partials/_security_nav.html" with active="claims" %}
 
@@ -12,16 +12,34 @@
       <h2 class="font-semibold mb-2">{{ item.title }} <span class="text-xs text-slate-400">{{ item.item_code }}</span></h2>
       <div class="space-y-2">
         {% for claim in claims %}
-          <div class="neo-inset p-3 flex justify-between items-center">
+          <div class="neo-inset p-3 flex justify-between items-start gap-3">
             <div>
-              <p class="font-medium">{{ claim.claimant.get_full_name }} <span class="text-xs text-slate-400">score {{ claim.score|floatformat:2 }}</span></p>
-              <p class="text-xs text-slate-400">{{ claim.claimant.email }}</p>
+              <p class="font-medium">{{ claim.claimant.get_full_name }}
+                {% if claim.verify_in_person %}
+                  <span class="badge bg-amber-200 text-amber-800">Verify in person</span>
+                {% else %}
+                  <span class="text-xs text-slate-400">score {{ claim.score|floatformat:2 }}</span>
+                {% endif %}
+              </p>
+              <p class="text-xs text-slate-400">{{ claim.claimant.email }}{% if claim.claimant.reg_no %} &middot; {{ claim.claimant.reg_no }}{% endif %}</p>
+              {% if claim.note %}<p class="text-xs italic text-slate-500 mt-1">"{{ claim.note }}"</p>{% endif %}
+              {% if claim.verification_answers.all %}
+                <ul class="text-xs mt-1 space-y-0.5">
+                  {% for va in claim.verification_answers.all %}
+                    <li class="{% if va.is_correct %}text-emerald-700{% else %}text-red-600{% endif %}">
+                      {% if va.is_correct %}&#10003;{% else %}&#10007;{% endif %} {{ va.private_detail.question_label }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-col gap-2 shrink-0">
               <form method="post" action="{% url 'custody:claim_decide' claim.pk 'approve' %}">{% csrf_token %}
-                <button class="neo-btn px-3 py-1 text-sm text-emerald-700" type="submit">Approve</button>
+                <button class="neo-btn px-3 py-1 text-sm text-emerald-700 w-full" type="submit">Approve</button>
               </form>
-              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'reject' %}">{% csrf_token %}
+              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'reject' %}" class="flex flex-col gap-1">
+                {% csrf_token %}
+                <input type="text" name="reason" placeholder="Reason (optional)" class="text-xs">
                 <button class="neo-btn px-3 py-1 text-sm text-red-700" type="submit">Reject</button>
               </form>
             </div>
