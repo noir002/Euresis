@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load euresis_extras %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="neo max-w-2xl mx-auto p-6">
+  <div class="flex justify-between items-start mb-1">
+    <div>
+      <h1 class="text-xl font-bold text-slate-800">{{ item.title }}</h1>
+      <p class="text-xs text-slate-400">{{ item.item_code }} &middot; {{ item.get_kind_display }}</p>
+    </div>
+    <span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span>
+  </div>
+  {% if is_security %}
+    <p class="text-xs text-indigo-700 font-medium mb-3">Viewing as Security — hidden details are shown below.</p>
+  {% elif is_owner %}
+    <p class="text-xs text-slate-400 mb-3">This is your report.</p>
+  {% endif %}
+
+  {% if item.photos.all %}
+    <div class="grid grid-cols-3 gap-2 mb-4">
+      {% for photo in item.photos.all %}
+        <img src="{{ photo.image.url }}" class="rounded-xl h-32 w-full object-cover" alt="{{ item.title }}">
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <dl class="grid grid-cols-2 gap-3 text-sm mb-4">
+    <div><dt class="text-slate-400">Category</dt><dd class="font-medium">{{ item.category|default:"—" }}</dd></div>
+    <div><dt class="text-slate-400">Location</dt><dd class="font-medium">{{ item.location|default:"—" }}</dd></div>
+    <div><dt class="text-slate-400">Colour</dt><dd class="font-medium">{{ item.colour|default:"—" }}</dd></div>
+    <div><dt class="text-slate-400">Brand</dt><dd class="font-medium">{{ item.brand|default:"—" }}</dd></div>
+    <div><dt class="text-slate-400">Event time</dt><dd class="font-medium">{{ item.event_time|date:"d M Y, H:i" }}</dd></div>
+    <div><dt class="text-slate-400">Reported</dt><dd class="font-medium">{{ item.created_at|date:"d M Y, H:i" }}</dd></div>
+    {% if is_security %}
+      <div><dt class="text-slate-400">Reporter</dt><dd class="font-medium">{{ item.reporter.get_full_name }} ({{ item.reporter.email }})</dd></div>
+    {% endif %}
+  </dl>
+
+  {% if item.description %}
+    <p class="text-sm text-slate-600 mb-4">{{ item.description }}</p>
+  {% endif %}
+
+  {% if private_details %}
+    <div class="neo-inset p-3 mb-4">
+      <p class="text-sm font-semibold mb-2 text-indigo-700">Hidden verification details</p>
+      {% for detail, answer in private_details %}
+        <p class="text-sm mb-1"><span class="text-slate-500">{{ detail.question_label }}:</span> <span class="font-medium">{{ answer }}</span></p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="flex gap-2 flex-wrap">
+    {% if can_edit %}
+      <a href="{% url 'item_edit' item.item_code %}" class="neo-btn px-4 py-2 text-sm font-medium">Edit</a>
+    {% endif %}
+    {% if can_close %}
+      <form method="post" action="{% url 'item_close' item.item_code %}" onsubmit="return confirm('Close this report?');">
+        {% csrf_token %}
+        <button type="submit" class="neo-btn px-4 py-2 text-sm font-medium text-red-600">Close report</button>
+      </form>
+    {% endif %}
+    {% if is_owner and item.kind == 'LOST' %}
+      <a href="{% url 'item_matches' item.item_code %}" class="neo-btn px-4 py-2 text-sm font-medium">Matches</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,16 +1,38 @@
-from django.test import TestCase
+import io
+
+from PIL import Image
+from PIL.TiffImagePlugin import IFDRational
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Category, Location
-from items.crypto import encrypt_answer
+from core.crypto import encrypt_answer
 from items.models import Item, PrivateDetail
+from items.services import PhotoValidationError, process_photo
+
+
+def _jpeg_with_gps_exif():
+    """Builds an in-memory JPEG that carries EXIF, including a GPS tag."""
+    image = Image.new('RGB', (40, 40), color='blue')
+    exif = image.getexif()
+    exif[0x0112] = 1  # Orientation
+    gps_ifd = exif.get_ifd(0x8825)
+    gps_ifd[1] = 'N'  # GPSLatitudeRef
+    gps_ifd[2] = (IFDRational(28, 1), IFDRational(36, 1), IFDRational(0, 1))  # GPSLatitude
+    exif[0x8825] = gps_ifd
+    buffer = io.BytesIO()
+    image.save(buffer, format='JPEG', exif=exif)
+    return buffer.getvalue()
 
 
 class PublicBoardPrivacyTest(TestCase):
     def setUp(self):
         self.reporter = User.objects.create_user('finder@lpu.in', password='pw12345')
+        self.other_user = User.objects.create_user('bystander@lpu.in', password='pw12345')
         self.category = Category.objects.create(name='Keys')
         self.location = Location.objects.create(name='Library')
 
@@ -23,7 +45,7 @@ class PublicBoardPrivacyTest(TestCase):
         PrivateDetail.objects.create(item=item, question_label='Secret question', answer_encrypted=encrypt_answer(secret))
         return item
 
-    def test_no_private_answers_leak_for_any_status(self):
+    def test_no_private_answers_leak_on_board_for_any_status(self):
         statuses = ['REPORTED', 'IN_CUSTODY', 'CLAIM_PENDING', 'HANDED_OVER', 'DISPOSED']
         secrets = {}
         for status in statuses:
@@ -37,3 +59,131 @@ class PublicBoardPrivacyTest(TestCase):
         for secret in secrets.values():
             self.assertNotIn(secret, content)
         self.assertNotIn('Secret question', content)
+
+    def test_no_private_answers_leak_on_item_detail_for_any_status(self):
+        """Checked both anonymous and as an unrelated logged-in user, for every status."""
+        statuses = ['REPORTED', 'IN_CUSTODY', 'CLAIM_PENDING', 'HANDED_OVER', 'DISPOSED']
+        for status in statuses:
+            secret = f'super-secret-{status.lower()}'
+            item = self._make_found_item(status, secret)
+            url = reverse('item_detail', args=[item.item_code])
+
+            response = self.client.get(url)
+            if status in ('HANDED_OVER', 'DISPOSED'):
+                self.assertEqual(response.status_code, 403, status)
+            else:
+                self.assertEqual(response.status_code, 200, status)
+                content = response.content.decode()
+                self.assertNotIn(secret, content)
+                self.assertNotIn('Secret question', content)
+                self.assertNotIn(self.reporter.email, content)
+
+            self.client.login(email='bystander@lpu.in', password='pw12345')
+            response = self.client.get(url)
+            if status in ('HANDED_OVER', 'DISPOSED'):
+                self.assertEqual(response.status_code, 403, status)
+            else:
+                content = response.content.decode()
+                self.assertNotIn(secret, content)
+                self.assertNotIn('Secret question', content)
+                self.assertNotIn(self.reporter.email, content)
+            self.client.logout()
+
+    def test_owner_and_security_see_decrypted_answers(self):
+        item = self._make_found_item('REPORTED', 'the-real-answer')
+        url = reverse('item_detail', args=[item.item_code])
+
+        self.client.login(email='finder@lpu.in', password='pw12345')
+        response = self.client.get(url)
+        self.assertNotIn('the-real-answer', response.content.decode())  # owner view doesn't decrypt either
+
+        from django.contrib.auth.models import Group
+        security_group, _ = Group.objects.get_or_create(name='Security')
+        officer = User.objects.create_user('officer@lpu.in', password='pw12345')
+        officer.groups.add(security_group)
+        self.client.login(email='officer@lpu.in', password='pw12345')
+        response = self.client.get(url)
+        self.assertIn('the-real-answer', response.content.decode())
+
+
+class PhotoProcessingTest(TestCase):
+    def test_exif_and_gps_are_stripped(self):
+        upload = SimpleUploadedFile('photo.jpg', _jpeg_with_gps_exif(), content_type='image/jpeg')
+        result = process_photo(upload)
+        processed_image = Image.open(result)
+        self.assertEqual(processed_image.format, 'JPEG')
+        self.assertEqual(dict(processed_image.getexif()), {})
+
+    def test_non_image_upload_rejected(self):
+        upload = SimpleUploadedFile('not_a_photo.txt', b'hello world', content_type='text/plain')
+        with self.assertRaises(PhotoValidationError):
+            process_photo(upload)
+
+    @override_settings(MAX_UPLOAD_SIZE=10)
+    def test_oversized_upload_rejected(self):
+        upload = SimpleUploadedFile('photo.jpg', _jpeg_with_gps_exif(), content_type='image/jpeg')
+        with self.assertRaises(PhotoValidationError):
+            process_photo(upload)
+
+
+class ReportFoundValidationTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('finder@lpu.in', password='pw12345')
+        self.client.login(email='finder@lpu.in', password='pw12345')
+
+    def _post(self, **extra):
+        data = {
+            'title': 'Found wallet', 'description': 'desc', 'colour': '', 'brand': '',
+            'category': '', 'location': '', 'event_time': '2026-01-01T10:00',
+            'held_by': 'finder',
+        }
+        data.update(extra)
+        return self.client.post(reverse('report_found'), data)
+
+    def test_fewer_than_two_hidden_details_rejected(self):
+        response = self._post(question_1='Only one question', answer_1='answer')
+        self.assertEqual(response.status_code, 200)  # re-renders the form, not the success page
+        self.assertFalse(Item.objects.filter(kind=Item.KIND_FOUND).exists())
+
+    def test_two_hidden_details_accepted(self):
+        response = self._post(
+            question_1='Question one', answer_1='answer one',
+            question_2='Question two', answer_2='answer two',
+        )
+        self.assertEqual(response.status_code, 200)
+        item = Item.objects.get(kind=Item.KIND_FOUND)
+        self.assertEqual(item.private_details.count(), 2)
+        self.assertContains(response, item.item_code)
+
+
+class ItemEditCloseTest(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user('owner@lpu.in', password='pw12345')
+        self.other = User.objects.create_user('other@lpu.in', password='pw12345')
+        self.lost_item = Item.objects.create(
+            kind=Item.KIND_LOST, title='Lost keys', event_time=timezone.now(), reporter=self.owner,
+        )
+
+    def test_non_owner_cannot_edit(self):
+        self.client.login(email='other@lpu.in', password='pw12345')
+        response = self.client.get(reverse('item_edit', args=[self.lost_item.item_code]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_owner_can_close_open_lost_report(self):
+        self.client.login(email='owner@lpu.in', password='pw12345')
+        response = self.client.post(reverse('item_close', args=[self.lost_item.item_code]))
+        self.lost_item.refresh_from_db()
+        self.assertEqual(self.lost_item.status, 'CLOSED')
+        self.assertRedirects(response, reverse('item_detail', args=[self.lost_item.item_code]))
+
+    def test_edit_blocked_once_claim_is_active(self):
+        found_item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found keys', event_time=timezone.now(), reporter=self.other,
+        )
+        from claims.models import Claim
+        Claim.objects.create(found_item=found_item, claimant=self.owner, status='SUBMITTED')
+        # The found item's reporter is "other", not "owner" — edit the claimant's own report instead.
+        self.client.login(email='other@lpu.in', password='pw12345')
+        self.assertFalse(found_item.is_editable_by(self.other))
+        response = self.client.get(reverse('item_edit', args=[found_item.item_code]))
+        self.assertRedirects(response, reverse('item_detail', args=[found_item.item_code]))

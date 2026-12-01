@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 
-from items.crypto import decrypt_answer
+from core.crypto import decrypt_answer
 from items.models import Item, PrivateDetail
 
 from .models import Claim

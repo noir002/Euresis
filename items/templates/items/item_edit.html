@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ item.item_code }}{% endblock %}
+{% block content %}
+<div class="neo max-w-xl mx-auto p-6">
+  <h1 class="text-xl font-bold mb-4 text-slate-800">Edit {{ item.item_code }}</h1>
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    {% for field in form %}
+      {% include "partials/_form_field.html" with field=field %}
+    {% endfor %}
+    <button class="neo-btn w-full py-2 font-semibold" type="submit">Save changes</button>
+  </form>
+  <a href="{% url 'item_detail' item.item_code %}" class="neo-btn block text-center mt-3 py-2">Cancel</a>
+</div>
+{% endblock %}

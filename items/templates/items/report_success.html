@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Report submitted{% endblock %}
+{% block content %}
+<div class="neo max-w-md mx-auto p-6 text-center">
+  <span class="material-symbols-outlined text-primary text-[40px]">check_circle</span>
+  <h1 class="text-xl font-bold mt-2 mb-1 text-slate-800">
+    {% if item.kind == 'LOST' %}Lost report submitted{% else %}Found report submitted — thank you!{% endif %}
+  </h1>
+  <p class="text-sm text-slate-500 mb-4">Your item code is</p>
+  <p class="text-2xl font-mono font-bold tracking-wide text-slate-800 mb-4">{{ item.item_code }}</p>
+  <p class="text-sm text-slate-500 mb-6">
+    {% if item.kind == 'LOST' %}
+      We'll notify you the moment a possible match is logged.
+    {% else %}
+      Please drop the item at any campus security desk if you haven't already.
+    {% endif %}
+  </p>
+  <div class="flex flex-col gap-2">
+    <a href="{% url 'item_detail' item.item_code %}" class="neo-btn py-2 font-semibold">View this report</a>
+    <a href="{% url 'my_reports' %}" class="neo-btn py-2">My reports</a>
+    <a href="{% url 'home' %}" class="neo-btn py-2">Back to home</a>
+  </div>
+</div>
+{% endblock %}

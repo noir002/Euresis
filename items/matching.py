@@ -1,3 +1,5 @@
+from django.urls import reverse
+
 from .models import Item, MatchSuggestion
 from .services import compute_match_score, notify
 
@@ -30,7 +32,7 @@ def _consider_pair(lost, found):
         notify(
             lost.reporter,
             f'A possible match was found for your lost report {lost.item_code}.',
-            link=f'/items/mine/{lost.pk}/matches/',
+            link=reverse('item_matches', args=[lost.item_code]),
         )
 
 

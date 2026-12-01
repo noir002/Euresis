@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load euresis_extras %}
+{% block title %}My Reports{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-4">My Reports</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div class="neo p-4">
+    <h2 class="font-semibold mb-3">Lost</h2>
+    {% for item in my_lost %}
+      <div class="neo-inset p-3 mb-2 flex justify-between items-center">
+        <div>
+          <a href="{% url 'item_detail' item.item_code %}" class="font-medium hover:underline">{{ item.title }}</a>
+          <span class="text-xs text-slate-400">{{ item.item_code }}</span>
+          <div class="mt-1"><span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span></div>
+        </div>
+        <div class="flex flex-col gap-1 items-end text-sm">
+          <a href="{% url 'item_matches' item.item_code %}" class="text-indigo-700 underline">Matches</a>
+          {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-indigo-700 underline">Edit</a>{% endif %}
+        </div>
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">No lost reports yet.</p>{% endfor %}
+  </div>
+
+  <div class="neo p-4">
+    <h2 class="font-semibold mb-3">Found</h2>
+    {% for item in my_found %}
+      <div class="neo-inset p-3 mb-2 flex justify-between items-center">
+        <div>
+          <a href="{% url 'item_detail' item.item_code %}" class="font-medium hover:underline">{{ item.title }}</a>
+          <span class="text-xs text-slate-400">{{ item.item_code }}</span>
+          <div class="mt-1"><span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span></div>
+        </div>
+        {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-indigo-700 underline text-sm">Edit</a>{% endif %}
+      </div>
+    {% empty %}<p class="text-sm text-slate-500">No found reports yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

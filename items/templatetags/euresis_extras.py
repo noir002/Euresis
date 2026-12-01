@@ -7,6 +7,7 @@ STATUS_COLORS = {
     'IN_CUSTODY': 'bg-amber-200 text-amber-800',
     'CLAIM_PENDING': 'bg-blue-200 text-blue-800',
     'HANDED_OVER': 'bg-emerald-200 text-emerald-800',
+    'DISPOSAL_LIST': 'bg-amber-200 text-amber-800',
     'DISPOSED': 'bg-red-200 text-red-800',
     'OPEN': 'bg-slate-200 text-slate-700',
     'MATCHED': 'bg-blue-200 text-blue-800',
@@ -24,3 +25,13 @@ STATUS_COLORS = {
 @register.filter
 def status_badge(status):
     return STATUS_COLORS.get(status, 'bg-slate-200 text-slate-700')
+
+
+@register.filter
+def editable_by(item, user):
+    return item.is_editable_by(user)
+
+
+@register.filter
+def closeable_by(item, user):
+    return item.is_closeable_by(user)

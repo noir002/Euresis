@@ -1,3 +1,9 @@
+"""Fernet encrypt/decrypt for hidden (private) verification answers.
+
+Only claims and security views should ever call decrypt_answer(). Public and
+owner-facing item views must never import this module.
+"""
+
 from cryptography.fernet import Fernet
 from django.conf import settings
 

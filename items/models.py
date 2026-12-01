@@ -9,11 +9,14 @@ class Item(models.Model):
     KIND_FOUND = 'FOUND'
     KIND_CHOICES = [(KIND_LOST, 'Lost'), (KIND_FOUND, 'Found')]
 
+    # FOUND: REPORTED -> IN_CUSTODY -> CLAIM_PENDING -> HANDED_OVER
+    #                                                 -> DISPOSAL_LIST -> DISPOSED
     FOUND_STATUS_CHOICES = [
         ('REPORTED', 'Reported'),
         ('IN_CUSTODY', 'In custody'),
         ('CLAIM_PENDING', 'Claim pending'),
         ('HANDED_OVER', 'Handed over'),
+        ('DISPOSAL_LIST', 'On disposal list'),
         ('DISPOSED', 'Disposed'),
     ]
     LOST_STATUS_CHOICES = [
@@ -25,8 +28,8 @@ class Item(models.Model):
 
     item_code = models.CharField(max_length=20, unique=True, blank=True)
     kind = models.CharField(max_length=5, choices=KIND_CHOICES)
-    title = models.CharField(max_length=150)
-    description = models.TextField(blank=True)
+    title = models.CharField(max_length=80)
+    description = models.TextField(max_length=1000, blank=True)
     colour = models.CharField(max_length=50, blank=True)
     brand = models.CharField(max_length=50, blank=True)
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='items')
@@ -35,9 +38,12 @@ class Item(models.Model):
     status = models.CharField(max_length=20, blank=True, choices=FOUND_STATUS_CHOICES + LOST_STATUS_CHOICES)
     reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reported_items')
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ['-created_at']
+
+    ACTIVE_CLAIM_STATUSES = ['SUBMITTED', 'PASSED', 'APPROVED']
 
     def save(self, *args, **kwargs):
         if not self.status:
@@ -46,6 +52,18 @@ class Item(models.Model):
         if not self.item_code:
             self.item_code = f'EUR-{self.pk:04d}'
             super().save(update_fields=['item_code'])
+
+    def has_active_claim(self):
+        return self.claims.filter(status__in=self.ACTIVE_CLAIM_STATUSES).exists()
+
+    def is_editable_by(self, user):
+        return user.is_authenticated and user.pk == self.reporter_id and not self.has_active_claim()
+
+    def is_closeable_by(self, user):
+        return (
+            user.is_authenticated and user.pk == self.reporter_id
+            and self.kind == self.KIND_LOST and self.status in ('OPEN', 'MATCHED')
+        )
 
     def __str__(self):
         return f'{self.item_code} - {self.title}'
@@ -59,10 +77,20 @@ class ItemPhoto(models.Model):
         return f'Photo for {self.item.item_code}'
 
 
+class PrivateDetailManager(models.Manager):
+    """Scopes access to hidden Q&A rows. Public/owner item views must not import this model at
+    all; only claims verification and the Security item view should ever query it."""
+
+    def for_item(self, item):
+        return self.get_queryset().filter(item=item)
+
+
 class PrivateDetail(models.Model):
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='private_details')
     question_label = models.CharField(max_length=150)
     answer_encrypted = models.BinaryField()
+
+    objects = PrivateDetailManager()
 
     def __str__(self):
         return f'{self.item.item_code}: {self.question_label}'

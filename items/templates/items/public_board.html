@@ -17,6 +17,8 @@
       <option value="{{ l.id }}" {% if selected_location == l.id|stringformat:"s" %}selected{% endif %}>{{ l }}</option>
     {% endfor %}
   </select>
+  <input type="date" name="date_from" value="{{ date_from|default:'' }}" title="From date">
+  <input type="date" name="date_to" value="{{ date_to|default:'' }}" title="To date">
   <button class="neo-btn px-4 py-2 sm:col-span-4 font-semibold" type="submit">Search</button>
 </form>
 

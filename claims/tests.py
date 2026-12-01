@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from claims.models import Claim
-from items.crypto import encrypt_answer
+from core.crypto import encrypt_answer
 from items.models import Item, PrivateDetail
 
 

@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Category, Location
-from items.crypto import encrypt_answer
+from core.crypto import encrypt_answer
 from items.matching import run_matching_for_item
 from items.models import Item, ItemPhoto, PrivateDetail
 from items.services import process_photo

@@ -1,24 +1,25 @@
 {% comment %}
 Usage: {% include "partials/_item_card.html" with item=item %}
-A public found-item card: safe fields only (no private details, no reporter identity).
+`item` is a items.public.PublicItemView — safe fields only, never a raw Item/PrivateDetail.
 {% endcomment %}
-{% load euresis_extras %}
 <div class="neo p-4 flex flex-col gap-2">
-  {% with photo=item.photos.first %}
-    {% if photo %}
-      <img src="{{ photo.image.url }}" class="rounded-xl h-40 w-full object-cover" alt="{{ item.title }}">
+  <a href="{% url 'item_detail' item.item_code %}">
+    {% if item.photo_url %}
+      <img src="{{ item.photo_url }}" class="rounded-xl h-40 w-full object-cover" alt="{{ item.title }}">
     {% else %}
       <div class="rounded-xl h-40 w-full bg-slate-200 flex items-center justify-center text-slate-400 text-sm">No photo</div>
     {% endif %}
-  {% endwith %}
+  </a>
   <div class="flex justify-between items-start">
-    <h2 class="font-semibold text-slate-800">{{ item.title }}</h2>
-    {% include "partials/_status_badge.html" with status=item.status display=item.get_status_display %}
+    <h2 class="font-semibold text-slate-800">
+      <a href="{% url 'item_detail' item.item_code %}" class="hover:underline">{{ item.title }}</a>
+    </h2>
+    {% include "partials/_status_badge.html" with status=item.status display=item.status_display %}
   </div>
   <p class="text-xs text-slate-400">{{ item.item_code }}</p>
-  <p class="text-sm text-slate-500">{{ item.category|default:"Uncategorised" }}
-    {% if item.location %} · {{ item.location.parent|default:item.location }}{% endif %}
-    · {{ item.created_at|date:"d M Y" }}</p>
+  <p class="text-sm text-slate-500">{{ item.category_name|default:"Uncategorised" }}
+    {% if item.location_name %} · {{ item.location_name }}{% endif %}
+    · {{ item.date|date:"d M Y" }}</p>
   {% if user.is_authenticated %}
     <a href="{% url 'claim_item' item.pk %}" class="neo-btn text-center py-1.5 text-sm font-medium mt-2">Claim this item</a>
   {% else %}

@@ -635,18 +635,16 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter pt-2">
 {% for item in found_items %}
 <div class="bg-surface-container-highest/10 rounded-xl p-3 flex flex-col justify-between hover:bg-surface-container-highest/20 transition-all">
-<div class="relative w-full aspect-square rounded-lg overflow-hidden mb-3 bg-inverse-surface">
-{% with photo=item.photos.first %}
+<a href="{% url 'item_detail' item.item_code %}" class="relative w-full aspect-square rounded-lg overflow-hidden mb-3 bg-inverse-surface block">
 {% cycle 'images/item-wallet.jpg' 'images/item-bottle.jpg' 'images/item-macbook.jpg' 'images/item-earrings.jpg' as fallback_photo silent %}
-<img alt="{{ item.title }}" class="w-full h-full object-cover" src="{% if photo %}{{ photo.image.url }}{% else %}{% static fallback_photo %}{% endif %}">
-{% endwith %}
+<img alt="{{ item.title }}" class="w-full h-full object-cover" src="{% if item.photo_url %}{{ item.photo_url }}{% else %}{% static fallback_photo %}{% endif %}">
 <span class="absolute top-2 left-2 bg-primary-container text-on-primary-container font-label-mono text-[10px] font-bold px-2 py-0.5 rounded-full" style="background-color: rgb(241, 90, 36) !important; color: rgb(255, 255, 255) !important;">
-                {{ item.location|default:"Campus Hub" }}
+                {{ item.location_name|default:"Campus Hub" }}
               </span>
-</div>
+</a>
 <div>
 <p class="font-headline-sm text-sm font-bold text-inverse-on-surface truncate">{{ item.title }}</p>
-<p class="font-label-mono text-[11px] text-inverse-on-surface/60 mt-0.5">{{ item.item_code }} &middot; {{ item.category|default:"Uncategorised" }}</p>
+<p class="font-label-mono text-[11px] text-inverse-on-surface/60 mt-0.5">{{ item.item_code }} &middot; {{ item.category_name|default:"Uncategorised" }}</p>
 </div>
 <div class="mt-3 pt-2 flex items-center justify-between font-label-mono text-xs">
 <span class="text-primary-container font-bold" style="color: rgb(241, 90, 36) !important;">{% if item.status == 'CLAIM_PENDING' %}Verification Needed{% else %}Unclaimed{% endif %}</span>

@@ -8,11 +8,7 @@
   <form method="post" enctype="multipart/form-data" class="space-y-3">
     {% csrf_token %}
     {% for field in form %}
-      <div>
-        <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
-      </div>
+      {% include "partials/_form_field.html" with field=field %}
     {% endfor %}
 
     <div>
@@ -21,11 +17,22 @@
     </div>
 
     {% if kind == 'FOUND' %}
+      <div>
+        <label class="block text-sm font-medium mb-1">Where is the item now?</label>
+        <label class="flex items-center gap-2 text-sm mb-1">
+          <input type="radio" name="held_by" value="finder" checked> With me
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="radio" name="held_by" value="security"> Already handed to the security desk
+        </label>
+      </div>
+
       <div class="neo-inset p-3 space-y-2">
-        <p class="text-sm font-medium">Private verification questions (fill at least 2 — the claimant must answer these to prove ownership)</p>
+        <p class="text-sm font-medium">Hidden details (fill at least 2) — the claimant must answer these correctly to prove ownership</p>
+        <p class="text-xs text-slate-500">Examples: &ldquo;Phone wallpaper&rdquo;, &ldquo;Sticker on back&rdquo;, &ldquo;Contents of wallet&rdquo;</p>
         {% for i in pair_range %}
           <div class="grid grid-cols-2 gap-2">
-            <input type="text" name="question_{{ i }}" placeholder="Question {{ i }} (e.g. 'Lock screen wallpaper?')">
+            <input type="text" name="question_{{ i }}" placeholder="Question {{ i }} (e.g. 'Phone wallpaper?')">
             <input type="text" name="answer_{{ i }}" placeholder="Answer {{ i }}">
           </div>
         {% endfor %}
