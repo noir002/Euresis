@@ -14,4 +14,5 @@ urlpatterns = [
     path('items/<str:item_code>/edit/', views.item_edit, name='item_edit'),
     path('items/<str:item_code>/close/', views.item_close, name='item_close'),
     path('items/<str:item_code>/matches/', views.item_matches, name='item_matches'),
+    path('items/<str:item_code>/matches/<int:match_pk>/dismiss/', views.dismiss_match, name='dismiss_match'),
 ]

@@ -1,0 +1,607 @@
+{
+  "_comment": "20 genuine lost/found pairs + 20 noise items, for the matching-engine recall check (Phase 3.4: suggestions must exist for >=70% of the pairs). days_ago is relative to the moment the test runs.",
+  "pairs": [
+    {
+      "lost": {
+        "title": "Lost black phone #1",
+        "description": "My black phone went missing near block 32.",
+        "colour": "Black",
+        "brand": "",
+        "category": "Phone",
+        "location": "Block 32",
+        "days_ago": 5
+      },
+      "found": {
+        "title": "Found black phone near block 32",
+        "description": "Picked up a black phone close to block 32.",
+        "colour": "Black",
+        "brand": "",
+        "category": "Phone",
+        "location": "Block 32",
+        "days_ago": 5
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost blue laptop #2",
+        "description": "My blue laptop went missing near block 34.",
+        "colour": "Blue",
+        "brand": "",
+        "category": "Laptop",
+        "location": "Block 34",
+        "days_ago": 6
+      },
+      "found": {
+        "title": "Found blue laptop near block 34",
+        "description": "Picked up a blue laptop close to block 34.",
+        "colour": "Blue",
+        "brand": "",
+        "category": "Laptop",
+        "location": "Block 34",
+        "days_ago": 5
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost red earbuds #3",
+        "description": "My red earbuds went missing near library.",
+        "colour": "Red",
+        "brand": "",
+        "category": "Earbuds",
+        "location": "Library",
+        "days_ago": 7
+      },
+      "found": {
+        "title": "Found red earbuds near library",
+        "description": "Picked up a red earbuds close to library.",
+        "colour": "Red",
+        "brand": "",
+        "category": "Earbuds",
+        "location": "Library",
+        "days_ago": 5
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost white wallet #4",
+        "description": "My white wallet went missing near uni mall.",
+        "colour": "White",
+        "brand": "",
+        "category": "Wallet",
+        "location": "Uni Mall",
+        "days_ago": 8
+      },
+      "found": {
+        "title": "Found white wallet near uni mall",
+        "description": "Picked up a white wallet close to uni mall.",
+        "colour": "White",
+        "brand": "",
+        "category": "Wallet",
+        "location": "Uni Mall",
+        "days_ago": 8
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost grey id card #5",
+        "description": "My grey id card went missing near boys hostel 1.",
+        "colour": "Grey",
+        "brand": "",
+        "category": "ID Card",
+        "location": "Boys Hostel 1",
+        "days_ago": 9
+      },
+      "found": {
+        "title": "Found grey id card near boys hostel 1",
+        "description": "Picked up a grey id card close to boys hostel 1.",
+        "colour": "Grey",
+        "brand": "",
+        "category": "ID Card",
+        "location": "Boys Hostel 1",
+        "days_ago": 8
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost green keys #6",
+        "description": "My green keys went missing near girls hostel 2.",
+        "colour": "Green",
+        "brand": "",
+        "category": "Keys",
+        "location": "Girls Hostel 2",
+        "days_ago": 10
+      },
+      "found": {
+        "title": "Found green keys near girls hostel 2",
+        "description": "Picked up a green keys close to girls hostel 2.",
+        "colour": "Green",
+        "brand": "",
+        "category": "Keys",
+        "location": "Girls Hostel 2",
+        "days_ago": 8
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost brown bags #7",
+        "description": "My brown bags went missing near sports complex.",
+        "colour": "Brown",
+        "brand": "",
+        "category": "Bags",
+        "location": "Sports Complex",
+        "days_ago": 11
+      },
+      "found": {
+        "title": "Found brown bags near sports complex",
+        "description": "Picked up a brown bags close to sports complex.",
+        "colour": "Brown",
+        "brand": "",
+        "category": "Bags",
+        "location": "Sports Complex",
+        "days_ago": 11
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost yellow bottles #8",
+        "description": "My yellow bottles went missing near main gate.",
+        "colour": "Yellow",
+        "brand": "",
+        "category": "Bottles",
+        "location": "Main Gate",
+        "days_ago": 12
+      },
+      "found": {
+        "title": "Found yellow bottles near main gate",
+        "description": "Picked up a yellow bottles close to main gate.",
+        "colour": "Yellow",
+        "brand": "",
+        "category": "Bottles",
+        "location": "Main Gate",
+        "days_ago": 11
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost pink books #9",
+        "description": "My pink books went missing near block 32.",
+        "colour": "Pink",
+        "brand": "",
+        "category": "Books",
+        "location": "Block 32",
+        "days_ago": 13
+      },
+      "found": {
+        "title": "Found pink books near block 32",
+        "description": "Picked up a pink books close to block 32.",
+        "colour": "Pink",
+        "brand": "",
+        "category": "Books",
+        "location": "Block 32",
+        "days_ago": 11
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost silver clothing #10",
+        "description": "My silver clothing went missing near block 34.",
+        "colour": "Silver",
+        "brand": "",
+        "category": "Clothing",
+        "location": "Block 34",
+        "days_ago": 14
+      },
+      "found": {
+        "title": "Found silver clothing near block 34",
+        "description": "Picked up a silver clothing close to block 34.",
+        "colour": "Silver",
+        "brand": "",
+        "category": "Clothing",
+        "location": "Block 34",
+        "days_ago": 14
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost black phone #11",
+        "description": "My black phone went missing near library.",
+        "colour": "Black",
+        "brand": "",
+        "category": "Phone",
+        "location": "Library",
+        "days_ago": 5
+      },
+      "found": {
+        "title": "Found black phone near library",
+        "description": "Picked up a black phone close to library.",
+        "colour": "Black",
+        "brand": "",
+        "category": "Phone",
+        "location": "Library",
+        "days_ago": 4
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost blue laptop #12",
+        "description": "My blue laptop went missing near uni mall.",
+        "colour": "Blue",
+        "brand": "",
+        "category": "Laptop",
+        "location": "Uni Mall",
+        "days_ago": 6
+      },
+      "found": {
+        "title": "Found blue laptop near uni mall",
+        "description": "Picked up a blue laptop close to uni mall.",
+        "colour": "Blue",
+        "brand": "",
+        "category": "Laptop",
+        "location": "Uni Mall",
+        "days_ago": 4
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost red earbuds #13",
+        "description": "My red earbuds went missing near boys hostel 1.",
+        "colour": "Red",
+        "brand": "",
+        "category": "Earbuds",
+        "location": "Boys Hostel 1",
+        "days_ago": 7
+      },
+      "found": {
+        "title": "Found red earbuds near boys hostel 1",
+        "description": "Picked up a red earbuds close to boys hostel 1.",
+        "colour": "Red",
+        "brand": "",
+        "category": "Earbuds",
+        "location": "Boys Hostel 1",
+        "days_ago": 7
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost white wallet #14",
+        "description": "My white wallet went missing near girls hostel 2.",
+        "colour": "White",
+        "brand": "",
+        "category": "Wallet",
+        "location": "Girls Hostel 2",
+        "days_ago": 8
+      },
+      "found": {
+        "title": "Found white wallet near girls hostel 2",
+        "description": "Picked up a white wallet close to girls hostel 2.",
+        "colour": "White",
+        "brand": "",
+        "category": "Wallet",
+        "location": "Girls Hostel 2",
+        "days_ago": 7
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost grey id card #15",
+        "description": "My grey id card went missing near sports complex.",
+        "colour": "Grey",
+        "brand": "",
+        "category": "ID Card",
+        "location": "Sports Complex",
+        "days_ago": 9
+      },
+      "found": {
+        "title": "Found grey id card near sports complex",
+        "description": "Picked up a grey id card close to sports complex.",
+        "colour": "Grey",
+        "brand": "",
+        "category": "ID Card",
+        "location": "Sports Complex",
+        "days_ago": 7
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost green keys #16",
+        "description": "My green keys went missing near main gate.",
+        "colour": "Green",
+        "brand": "",
+        "category": "Keys",
+        "location": "Main Gate",
+        "days_ago": 10
+      },
+      "found": {
+        "title": "Found green keys near main gate",
+        "description": "Picked up a green keys close to main gate.",
+        "colour": "Green",
+        "brand": "",
+        "category": "Keys",
+        "location": "Main Gate",
+        "days_ago": 10
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost brown bags #17",
+        "description": "My brown bags went missing near block 32.",
+        "colour": "Brown",
+        "brand": "",
+        "category": "Bags",
+        "location": "Block 32",
+        "days_ago": 11
+      },
+      "found": {
+        "title": "Found brown bags near block 32",
+        "description": "Picked up a brown bags close to block 32.",
+        "colour": "Brown",
+        "brand": "",
+        "category": "Bags",
+        "location": "Block 32",
+        "days_ago": 10
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost yellow bottles #18",
+        "description": "My yellow bottles went missing near block 34.",
+        "colour": "Yellow",
+        "brand": "",
+        "category": "Bottles",
+        "location": "Block 34",
+        "days_ago": 12
+      },
+      "found": {
+        "title": "Found yellow bottles near block 34",
+        "description": "Picked up a yellow bottles close to block 34.",
+        "colour": "Yellow",
+        "brand": "",
+        "category": "Bottles",
+        "location": "Block 34",
+        "days_ago": 10
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost pink books #19",
+        "description": "My pink books went missing near library.",
+        "colour": "Pink",
+        "brand": "",
+        "category": "Books",
+        "location": "Library",
+        "days_ago": 13
+      },
+      "found": {
+        "title": "Found pink books near library",
+        "description": "Picked up a pink books close to library.",
+        "colour": "Pink",
+        "brand": "",
+        "category": "Books",
+        "location": "Library",
+        "days_ago": 13
+      }
+    },
+    {
+      "lost": {
+        "title": "Lost silver clothing #20",
+        "description": "My silver clothing went missing near uni mall.",
+        "colour": "Silver",
+        "brand": "",
+        "category": "Clothing",
+        "location": "Uni Mall",
+        "days_ago": 14
+      },
+      "found": {
+        "title": "Found silver clothing near uni mall",
+        "description": "Picked up a silver clothing close to uni mall.",
+        "colour": "Silver",
+        "brand": "",
+        "category": "Clothing",
+        "location": "Uni Mall",
+        "days_ago": 13
+      }
+    }
+  ],
+  "noise": [
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #1",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Wallet",
+      "location": "Girls Hostel 2",
+      "days_ago": 45
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #2",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "ID Card",
+      "location": "Sports Complex",
+      "days_ago": 46
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #3",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Keys",
+      "location": "Main Gate",
+      "days_ago": 47
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #4",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Bags",
+      "location": "Block 32",
+      "days_ago": 48
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #5",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Bottles",
+      "location": "Block 34",
+      "days_ago": 49
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #6",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Books",
+      "location": "Library",
+      "days_ago": 50
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #7",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Clothing",
+      "location": "Uni Mall",
+      "days_ago": 51
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #8",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Phone",
+      "location": "Boys Hostel 1",
+      "days_ago": 52
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #9",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Laptop",
+      "location": "Girls Hostel 2",
+      "days_ago": 53
+    },
+    {
+      "kind": "LOST",
+      "title": "Lost stray item #10",
+      "description": "Unrelated item, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Earbuds",
+      "location": "Sports Complex",
+      "days_ago": 54
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #1",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Bottles",
+      "location": "Library",
+      "days_ago": 2
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #2",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Books",
+      "location": "Uni Mall",
+      "days_ago": 3
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #3",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Clothing",
+      "location": "Boys Hostel 1",
+      "days_ago": 4
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #4",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Phone",
+      "location": "Girls Hostel 2",
+      "days_ago": 5
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #5",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Laptop",
+      "location": "Sports Complex",
+      "days_ago": 6
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #6",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Earbuds",
+      "location": "Main Gate",
+      "days_ago": 7
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #7",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Wallet",
+      "location": "Block 32",
+      "days_ago": 8
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #8",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "ID Card",
+      "location": "Block 34",
+      "days_ago": 9
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #9",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Keys",
+      "location": "Library",
+      "days_ago": 10
+    },
+    {
+      "kind": "FOUND",
+      "title": "Found stray item #10",
+      "description": "Unrelated item picked up on campus, no useful description here.",
+      "colour": "",
+      "brand": "",
+      "category": "Bags",
+      "location": "Uni Mall",
+      "days_ago": 11
+    }
+  ]
+}

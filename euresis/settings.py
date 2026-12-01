@@ -136,6 +136,15 @@ MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB
 MAX_PHOTOS_PER_ITEM = 3
 MAX_IMAGE_DIMENSION = 1280
 
+# Matching engine (matching/services.py): score = sum(weight * factor), factors in [0, 1].
+MATCH_WEIGHTS = {
+    'category': 0.40,
+    'text': 0.25,
+    'location': 0.20,
+    'time': 0.15,
+}
+MATCH_THRESHOLD = 0.5
+
 # Production-only hardening (Phase 8.3); harmless no-ops while DEBUG=True.
 if not DEBUG:
     SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)

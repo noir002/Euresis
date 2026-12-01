@@ -5,11 +5,14 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from django.conf import settings
+
 from accounts.decorators import security_required
 from claims.models import Claim
 from claims.services import notify
 from core.services import log_action
 from items.models import Item
+from matching.models import MatchSuggestion
 
 from .forms import CustodyLogForm, DisposalForm, HandoverCompleteForm
 from .models import CustodyRecord, DisposalRecord, Handover
@@ -21,6 +24,19 @@ from .services import send_otp, verify_otp
 def custody_list(request):
     items = Item.objects.filter(kind=Item.KIND_FOUND, status='REPORTED').select_related('category', 'location').order_by('created_at')
     return render(request, 'custody/custody_list.html', {'items': items})
+
+
+@login_required
+@security_required
+def match_review(request):
+    matches = (
+        MatchSuggestion.objects.filter(dismissed=False, score__gte=settings.MATCH_THRESHOLD)
+        .select_related('lost_item', 'found_item').order_by('-score')
+    )
+    return render(request, 'custody/match_review.html', {
+        'matches': matches,
+        'threshold_pct': round(settings.MATCH_THRESHOLD * 100),
+    })
 
 
 @login_required

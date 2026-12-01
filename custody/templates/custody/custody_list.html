@@ -4,12 +4,7 @@
 <h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Custody intake</h1>
 <p class="text-sm text-slate-500 mb-4">Found items reported but not yet logged into physical custody.</p>
 
-<div class="flex gap-2 mb-6 flex-wrap">
-  <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5 text-indigo-700">Custody intake</a>
-  <a href="{% url 'custody:claims_review' %}" class="neo-btn px-3 py-1.5">Claims review</a>
-  <a href="{% url 'custody:handover_list' %}" class="neo-btn px-3 py-1.5">Handover</a>
-  <a href="{% url 'custody:disposal_list' %}" class="neo-btn px-3 py-1.5">Disposal</a>
-</div>
+{% include "partials/_security_nav.html" with active="custody" %}
 
 <div class="space-y-3">
   {% for item in items %}

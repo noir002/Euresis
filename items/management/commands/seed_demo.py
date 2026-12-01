@@ -9,7 +9,7 @@ from django.utils import timezone
 from accounts.models import User
 from catalog.models import Category, Location
 from core.crypto import encrypt_answer
-from items.matching import run_matching_for_item
+from matching.services import run_matching_for
 from items.models import Item, ItemPhoto, PrivateDetail
 from items.services import process_photo
 
@@ -179,7 +179,7 @@ class Command(BaseCommand):
               ])
 
         for item in Item.objects.filter(kind=Item.KIND_LOST):
-            run_matching_for_item(item)
+            run_matching_for(item)
 
         self.stdout.write(f'Created {Item.objects.filter(kind=Item.KIND_LOST).count()} lost and '
                            f'{Item.objects.filter(kind=Item.KIND_FOUND).count()} found items.')

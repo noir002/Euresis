@@ -96,20 +96,6 @@ class PrivateDetail(models.Model):
         return f'{self.item.item_code}: {self.question_label}'
 
 
-class MatchSuggestion(models.Model):
-    lost_item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='match_as_lost')
-    found_item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name='match_as_found')
-    score = models.FloatField()
-    dismissed = models.BooleanField(default=False)
-
-    class Meta:
-        unique_together = ('lost_item', 'found_item')
-        ordering = ['-score']
-
-    def __str__(self):
-        return f'{self.lost_item.item_code} <-> {self.found_item.item_code} ({self.score:.2f})'
-
-
 class Notification(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
     message = models.CharField(max_length=255)

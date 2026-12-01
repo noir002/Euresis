@@ -1,8 +1,9 @@
 from django.contrib import admin
 
-from .models import Item, ItemPhoto, MatchSuggestion, Notification, PrivateDetail
+from .models import Item, ItemPhoto, Notification, PrivateDetail
 
 # Category/Location admin now lives in catalog/admin.py.
+# MatchSuggestion admin now lives in matching/admin.py.
 
 
 class ItemPhotoInline(admin.TabularInline):
@@ -21,11 +22,6 @@ class ItemAdmin(admin.ModelAdmin):
 @admin.register(PrivateDetail)
 class PrivateDetailAdmin(admin.ModelAdmin):
     list_display = ('item', 'question_label')
-
-
-@admin.register(MatchSuggestion)
-class MatchSuggestionAdmin(admin.ModelAdmin):
-    list_display = ('lost_item', 'found_item', 'score', 'dismissed')
 
 
 @admin.register(Notification)

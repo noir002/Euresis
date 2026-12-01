@@ -7,9 +7,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from catalog.models import Category, Location
 from claims.models import Claim
 from core.crypto import decrypt_answer
+from matching.models import MatchSuggestion
+from matching.services import run_matching_for
 from .forms import ItemForm, PRIVATE_DETAIL_PAIRS
-from .matching import run_matching_for_item
-from .models import Item, ItemPhoto, MatchSuggestion, PrivateDetail
+from .models import Item, ItemPhoto, PrivateDetail
 from .public import public_board_queryset, public_item_detail
 from .services import PhotoValidationError, process_photo, save_private_details
 
@@ -60,7 +61,7 @@ def report_lost(request):
             item.reporter = request.user
             item.save()
             _save_photos(request, item, request.FILES.getlist("photos"))
-            run_matching_for_item(item)
+            run_matching_for(item)
             return render(request, 'items/report_success.html', {'item': item})
     else:
         form = ItemForm()
@@ -94,7 +95,7 @@ def report_found(request):
                     to_holder='Security custody', shelf_location='',
                     actor=request.user,
                 )
-            run_matching_for_item(item)
+            run_matching_for(item)
             return render(request, 'items/report_success.html', {'item': item})
     else:
         form = ItemForm()
@@ -186,11 +187,28 @@ def item_close(request, item_code):
     return redirect('item_detail', item_code=item.item_code)
 
 
+MATCHES_PAGE_SIZE = 5
+
+
 @login_required
 def item_matches(request, item_code):
     item = get_object_or_404(Item, item_code=item_code, reporter=request.user, kind=Item.KIND_LOST)
-    matches = MatchSuggestion.objects.filter(lost_item=item, dismissed=False).select_related('found_item').order_by('-score')
+    matches = (
+        MatchSuggestion.objects.filter(lost_item=item, dismissed=False)
+        .select_related('found_item').order_by('-score')[:MATCHES_PAGE_SIZE]
+    )
     return render(request, 'items/matches.html', {'item': item, 'matches': matches})
+
+
+@login_required
+def dismiss_match(request, item_code, match_pk):
+    item = get_object_or_404(Item, item_code=item_code, reporter=request.user, kind=Item.KIND_LOST)
+    if request.method == 'POST':
+        match = get_object_or_404(MatchSuggestion, pk=match_pk, lost_item=item)
+        match.dismissed = True
+        match.save(update_fields=['dismissed'])
+        messages.success(request, 'Dismissed — we won\'t suggest that one again.')
+    return redirect('item_matches', item_code=item.item_code)
 
 
 @login_required
