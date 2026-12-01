@@ -1,29 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-
-class Category(models.Model):
-    name = models.CharField(max_length=100)
-    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='children')
-    retention_days = models.PositiveIntegerField(default=30)
-
-    class Meta:
-        verbose_name_plural = 'categories'
-        ordering = ['name']
-
-    def __str__(self):
-        return self.name
-
-
-class Location(models.Model):
-    name = models.CharField(max_length=100)
-    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='children')
-
-    class Meta:
-        ordering = ['name']
-
-    def __str__(self):
-        return self.name
+from catalog.models import Category, Location
 
 
 class Item(models.Model):

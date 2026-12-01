@@ -8,7 +8,7 @@ from django.shortcuts import render
 from accounts.decorators import admin_required
 from claims.models import Claim
 from custody.models import Handover
-from items.models import Category, Item, Location
+from items.models import Item
 
 
 def _metrics():

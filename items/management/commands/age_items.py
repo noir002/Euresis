@@ -2,8 +2,8 @@ from django.core.management.base import BaseCommand
 from django.db.models import Q
 from django.utils import timezone
 
+from core.services import log_action
 from items.models import Item
-from reports.services import log_activity
 
 STALE_LOST_DAYS = 60
 
@@ -21,7 +21,8 @@ class Command(BaseCommand):
         for item in stale_lost:
             item.status = 'CLOSED'
             item.save(update_fields=['status'])
-            log_activity(None, 'auto_close_stale_lost', item.item_code, f'Aged out after {STALE_LOST_DAYS} days')
+            log_action(None, 'auto_close_stale_lost', target_type='Item', target_id=item.item_code,
+                       details=f'Aged out after {STALE_LOST_DAYS} days')
             closed_count += 1
 
         open_claim_q = Q(claims__status__in=['SUBMITTED', 'PASSED', 'APPROVED'])

@@ -73,7 +73,7 @@
       <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'home' %}#how-it-works">HOW IT WORKS</a>
       <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'public_board' %}">BROWSE FOUND</a>
       {% if user.is_authenticated %}
-        {% if not user.is_administrator %}
+        {% if not user.is_admin_role %}
           <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'report_lost' %}">REPORT LOST</a>
           <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'report_found' %}">REPORT FOUND</a>
         {% endif %}
@@ -81,7 +81,7 @@
         {% if user.is_security %}
           <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'custody:custody_list' %}">SECURITY DESK</a>
         {% endif %}
-        {% if user.is_administrator %}
+        {% if user.is_admin_role %}
           <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="{% url 'reports:admin_reports' %}">REPORTS</a>
           <a class="font-label-sm text-label-sm text-inverse-on-surface hover:text-primary-container px-space-md py-space-xs rounded-full transition-colors" href="/admin/">ADMIN</a>
         {% endif %}
@@ -93,14 +93,14 @@
 
   <div class="flex items-center gap-space-md">
     {% if user.is_authenticated %}
-      {% if not user.is_administrator %}
+      {% if not user.is_admin_role %}
         <a class="hidden sm:inline-flex items-center justify-center bg-primary-container text-on-primary-container font-label-md text-label-md px-space-md py-space-xs rounded-lg shadow-[2px_2px_0px_#1c1c19] hover:bg-primary-fixed hover:text-on-primary-fixed transition-all" href="{% url 'report_lost' %}" style="background-color: rgb(241, 90, 36) !important; color: rgb(255, 255, 255) !important;">REPORT AN ITEM -&gt;</a>
       {% endif %}
       <form method="post" action="{% url 'accounts:logout' %}" class="inline">
         {% csrf_token %}
         <button type="submit" class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface hidden sm:inline">Logout</button>
       </form>
-      <a href="{% url 'dashboard' %}" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0" title="{{ user.get_username }}">
+      <a href="{% url 'accounts:profile' %}" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0" title="{{ user.get_full_name }}">
         <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
       </a>
     {% else %}

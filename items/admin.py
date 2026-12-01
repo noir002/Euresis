@@ -1,16 +1,8 @@
 from django.contrib import admin
 
-from .models import Category, Item, ItemPhoto, Location, MatchSuggestion, Notification, PrivateDetail
+from .models import Item, ItemPhoto, MatchSuggestion, Notification, PrivateDetail
 
-
-@admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'parent', 'retention_days')
-
-
-@admin.register(Location)
-class LocationAdmin(admin.ModelAdmin):
-    list_display = ('name', 'parent')
+# Category/Location admin now lives in catalog/admin.py.
 
 
 class ItemPhotoInline(admin.TabularInline):

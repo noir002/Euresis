@@ -6,7 +6,18 @@ from .models import User
 
 @admin.register(User)
 class EuresisUserAdmin(UserAdmin):
-    fieldsets = UserAdmin.fieldsets + (
-        ('Euresis profile', {'fields': ('reg_no', 'phone')}),
+    ordering = ('email',)
+    list_display = ('email', 'full_name', 'reg_no', 'phone', 'is_staff', 'is_superuser', 'is_active')
+    search_fields = ('email', 'full_name', 'reg_no')
+    fieldsets = (
+        (None, {'fields': ('email', 'password')}),
+        ('Profile', {'fields': ('full_name', 'reg_no', 'phone', 'privacy_accepted_at')}),
+        ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
+        ('Important dates', {'fields': ('last_login', 'date_joined')}),
     )
-    list_display = ('username', 'email', 'reg_no', 'phone', 'is_staff', 'is_superuser')
+    add_fieldsets = (
+        (None, {
+            'classes': ('wide',),
+            'fields': ('email', 'full_name', 'password1', 'password2'),
+        }),
+    )

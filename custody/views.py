@@ -8,8 +8,8 @@ from django.utils import timezone
 from accounts.decorators import security_required
 from claims.models import Claim
 from claims.services import notify
+from core.services import log_action
 from items.models import Item
-from reports.services import log_activity
 
 from .forms import CustodyLogForm, DisposalForm, HandoverCompleteForm
 from .models import CustodyRecord, DisposalRecord, Handover
@@ -39,7 +39,7 @@ def custody_log(request, item_pk):
             )
             item.status = 'IN_CUSTODY'
             item.save(update_fields=['status'])
-            log_activity(request.user, 'custody_log', item.item_code, f'Shelf: {form.cleaned_data["shelf_location"]}')
+            log_action(request.user, 'custody_log', target_type='Item', target_id=item.item_code, details=f'Shelf: {form.cleaned_data["shelf_location"]}')
             messages.success(request, f'{item.item_code} logged into custody.')
             return redirect('custody:custody_list')
     else:
@@ -80,12 +80,12 @@ def claim_decide(request, claim_pk, decision):
             for other in Claim.objects.filter(found_item=item, status='REJECTED'):
                 notify(other.claimant, f'Your claim on {item.item_code} was rejected by security.')
             notify(claim.claimant, f'Your claim on {item.item_code} was approved! Visit security for handover.')
-            log_activity(request.user, 'claim_approve', item.item_code, f'Claim #{claim.pk}')
+            log_action(request.user, 'claim_approve', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
         else:
             claim.status = 'REJECTED'
             claim.save(update_fields=['status'])
             notify(claim.claimant, f'Your claim on {item.item_code} was rejected by security.')
-            log_activity(request.user, 'claim_reject', item.item_code, f'Claim #{claim.pk}')
+            log_action(request.user, 'claim_reject', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
 
     messages.success(request, f'Claim #{claim.pk} {decision}d.')
     return redirect('custody:claims_review')
@@ -137,7 +137,7 @@ def handover_detail(request, claim_pk):
                     shelf_location='',
                     actor=request.user,
                 )
-                log_activity(request.user, 'handover_complete', item.item_code, f'Claim #{claim.pk}')
+                log_action(request.user, 'handover_complete', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
                 notify(claim.claimant, f'Handover for {item.item_code} is complete. Thank you!')
                 messages.success(request, 'Handover completed.')
                 return redirect('custody:handover_receipt', claim_pk=claim.pk)
@@ -181,7 +181,7 @@ def disposal_record(request, item_pk):
             DisposalRecord.objects.create(item=item, method=form.cleaned_data['method'], approved_by=request.user)
             item.status = 'DISPOSED'
             item.save(update_fields=['status'])
-            log_activity(request.user, 'disposal', item.item_code, form.cleaned_data['method'])
+            log_action(request.user, 'disposal', target_type='Item', target_id=item.item_code, details=form.cleaned_data['method'])
             messages.success(request, f'{item.item_code} marked disposed ({form.cleaned_data["method"]}).')
             return redirect('custody:disposal_list')
     else:

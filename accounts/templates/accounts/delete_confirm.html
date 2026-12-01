@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<div class="neo max-w-md mx-auto p-6 text-center">
+  <h1 class="text-xl font-bold mb-2 text-red-600">Delete your account?</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    Your name, email and phone will be removed. Any claims and handovers you're part of are kept for
+    the university's records, but will no longer show your identity. This cannot be undone.
+  </p>
+  <form method="post" onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
+    {% csrf_token %}
+    <button class="neo-btn w-full py-2 font-semibold text-red-600" type="submit">Yes, delete my account</button>
+  </form>
+  <a href="{% url 'accounts:profile' %}" class="neo-btn inline-block mt-3 px-4 py-2">Cancel</a>
+</div>
+{% endblock %}

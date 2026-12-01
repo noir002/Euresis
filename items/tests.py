@@ -3,13 +3,14 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import User
+from catalog.models import Category, Location
 from items.crypto import encrypt_answer
-from items.models import Category, Item, Location, PrivateDetail
+from items.models import Item, PrivateDetail
 
 
 class PublicBoardPrivacyTest(TestCase):
     def setUp(self):
-        self.reporter = User.objects.create_user('finder', password='pw12345')
+        self.reporter = User.objects.create_user('finder@lpu.in', password='pw12345')
         self.category = Category.objects.create(name='Keys')
         self.location = Location.objects.create(name='Library')
 

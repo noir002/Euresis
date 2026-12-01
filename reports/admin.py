@@ -1,9 +1,1 @@
-from django.contrib import admin
-
-from .models import ActivityLog
-
-
-@admin.register(ActivityLog)
-class ActivityLogAdmin(admin.ModelAdmin):
-    list_display = ('actor', 'action', 'target', 'created_at')
-    list_filter = ('action',)
+# ActivityLog admin moved to core/admin.py (ActivityLog now lives in the core app).

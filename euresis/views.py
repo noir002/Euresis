@@ -1,6 +1,7 @@
 from django.shortcuts import render
 
-from items.models import Item, Location
+from catalog.models import Location
+from items.models import Item
 
 HUB_ITEM_LIMIT = 4
 HUB_COUNT_LIMIT = 6
