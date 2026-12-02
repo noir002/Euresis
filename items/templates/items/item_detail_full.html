@@ -49,6 +49,29 @@
     </div>
   {% endif %}
 
+  {% if custody_history %}
+    <div class="neo-inset p-3 mb-4">
+      <p class="text-sm font-semibold mb-2 text-indigo-700">Custody history</p>
+      <ol class="space-y-2">
+        {% for record in custody_history %}
+          <li class="text-sm">
+            <span class="text-slate-400 text-xs">{{ record.created_at|date:"d M Y, H:i" }}</span>
+            — {{ record.from_holder|default:"—" }} &rarr; {{ record.to_holder }}
+            {% if record.shelf_location %}(shelf {{ record.shelf_location }}){% endif %}
+            {% if record.actor %}<span class="text-slate-400">by {{ record.actor.get_full_name }}</span>{% endif %}
+            {% if record.note %}<p class="text-xs italic text-slate-400">"{{ record.note }}"</p>{% endif %}
+          </li>
+        {% empty %}
+          <li class="text-sm text-slate-500">No custody movements logged yet.</li>
+        {% endfor %}
+      </ol>
+    </div>
+  {% endif %}
+
+  {% if item.finder_note and is_security %}
+    <p class="text-xs text-slate-400 mb-4">Logged on behalf of: {{ item.finder_note }}</p>
+  {% endif %}
+
   <div class="flex gap-2 flex-wrap">
     {% if can_edit %}
       <a href="{% url 'item_edit' item.item_code %}" class="neo-btn px-4 py-2 text-sm font-medium">Edit</a>

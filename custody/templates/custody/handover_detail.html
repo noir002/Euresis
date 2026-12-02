@@ -12,9 +12,15 @@
     <button type="submit" name="send_otp" value="1" class="neo-btn w-full py-2 font-semibold">Send OTP to claimant</button>
   </form>
   {% if handover.otp_expiry %}
-    <p class="text-xs text-slate-400 text-center">OTP sent, valid until {{ handover.otp_expiry|date:"H:i:s" }}. Check console log in dev.</p>
+    <p class="text-xs text-slate-400 text-center">
+      OTP sent, valid until {{ handover.otp_expiry|date:"H:i:s" }}. Check console log in dev.
+      Attempts used: {{ handover.otp_attempts }}/{{ handover.MAX_OTP_ATTEMPTS }}.
+    </p>
   {% endif %}
 
+  {% if handover.otp_locked %}
+    <p class="text-sm text-red-600 text-center font-medium">Too many wrong codes — send a new OTP above before trying again.</p>
+  {% else %}
   <form method="post" enctype="multipart/form-data" class="space-y-3 border-t pt-4 border-slate-300">
     {% csrf_token %}
     <div>
@@ -29,8 +35,11 @@
     <div>
       <label class="block text-sm font-medium mb-1">{{ form.proof_photo.label }}</label>
       {{ form.proof_photo }}
+      {% for error in form.proof_photo.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
     </div>
+    {% for error in form.non_field_errors %}<p class="text-red-600 text-xs">{{ error }}</p>{% endfor %}
     <button type="submit" class="neo-btn w-full py-2 font-semibold text-emerald-700">Complete handover</button>
   </form>
+  {% endif %}
 </div>
 {% endblock %}

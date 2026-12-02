@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Log a found item on behalf of a finder{% endblock %}
+{% block content %}
+<div class="neo max-w-xl mx-auto p-6">
+  <h1 class="text-xl font-bold mb-1 text-slate-800">Log a found item on behalf of a finder</h1>
+  <p class="text-sm text-slate-500 mb-4">For a walk-in finder who isn't using the portal. The item goes straight into custody.</p>
+  <form method="post" enctype="multipart/form-data" class="space-y-3">
+    {% csrf_token %}
+    <div>
+      <label class="block text-sm font-medium mb-1">Finder's name &amp; contact</label>
+      <input type="text" name="finder_note" placeholder="e.g. Rohan Verma, 9876500000" maxlength="200">
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Shelf location</label>
+      <input type="text" name="shelf_location" placeholder="e.g. Shelf A3">
+    </div>
+    {% for field in form %}
+      {% include "partials/_form_field.html" with field=field %}
+    {% endfor %}
+
+    <div>
+      <label class="block text-sm font-medium mb-1">Photos (up to 3, images only, max 5 MB each)</label>
+      <input type="file" name="photos" accept="image/*" capture="environment" multiple>
+    </div>
+
+    <div class="neo-inset p-3 space-y-2">
+      <p class="text-sm font-medium">Hidden details (fill at least 2) — the claimant must answer these correctly to prove ownership</p>
+      <p class="text-xs text-slate-500">Examples: &ldquo;Phone wallpaper&rdquo;, &ldquo;Sticker on back&rdquo;, &ldquo;Contents of wallet&rdquo;</p>
+      {% for i in pair_range %}
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" name="question_{{ i }}" placeholder="Question {{ i }}">
+          <input type="text" name="answer_{{ i }}" placeholder="Answer {{ i }}">
+        </div>
+      {% endfor %}
+    </div>
+
+    <button class="neo-btn w-full py-2 font-semibold" type="submit">Log into custody</button>
+  </form>
+</div>
+{% endblock %}

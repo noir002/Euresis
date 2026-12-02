@@ -1,7 +1,11 @@
+import io
 import threading
 import time
 
+from PIL import Image
+
 from django.contrib.auth.models import Group
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import OperationalError, connections
 from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
@@ -9,7 +13,15 @@ from django.utils import timezone
 
 from accounts.models import User
 from claims.models import Claim
+from custody.models import Handover
+from custody.services import generate_otp, send_otp
 from items.models import Item
+
+
+def _small_jpeg(name='proof.jpg'):
+    buffer = io.BytesIO()
+    Image.new('RGB', (20, 20), color='green').save(buffer, format='JPEG')
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/jpeg')
 
 
 class SecurityAccessTest(TestCase):
@@ -116,3 +128,100 @@ class ConcurrentClaimApprovalTest(TransactionTestCase):
         self.assertEqual(results.get('a'), 302)
         self.assertEqual(results.get('b'), 302)
         self.assertEqual(statuses, {'APPROVED', 'REJECTED'})
+
+
+class HandoverFlowTest(TestCase):
+    def setUp(self):
+        security_group, _ = Group.objects.get_or_create(name='Security')
+        self.officer = User.objects.create_user('officer@lpu.in', password='pw12345')
+        self.officer.groups.add(security_group)
+
+        finder = User.objects.create_user('finder@lpu.in', password='pw12345')
+        self.claimant = User.objects.create_user('claimant@lpu.in', password='pw12345')
+        self.found_item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found bag', event_time=timezone.now(), reporter=finder,
+        )
+        self.client.login(email='officer@lpu.in', password='pw12345')
+
+    def test_handover_blocked_unless_claim_approved(self):
+        claim = Claim.objects.create(found_item=self.found_item, claimant=self.claimant, status='PASSED')
+        response = self.client.get(reverse('custody:handover_detail', args=[claim.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_wrong_otp_rejected_and_counts_as_an_attempt(self):
+        claim = Claim.objects.create(found_item=self.found_item, claimant=self.claimant, status='APPROVED')
+        handover = Handover.objects.create(claim=claim, officer=self.officer)
+        send_otp(handover, self.claimant.email)
+
+        response = self.client.post(reverse('custody:handover_detail', args=[claim.pk]), {
+            'otp': '000000', 'id_checked': 'on', 'proof_photo': _small_jpeg(),
+        })
+        self.assertEqual(response.status_code, 200)  # re-renders the form, no redirect
+        handover.refresh_from_db()
+        self.assertEqual(handover.otp_attempts, 1)
+        self.assertIsNone(handover.completed_at)
+
+    def test_expired_otp_rejected(self):
+        claim = Claim.objects.create(found_item=self.found_item, claimant=self.claimant, status='APPROVED')
+        handover = Handover.objects.create(claim=claim, officer=self.officer)
+        otp = send_otp(handover, self.claimant.email)
+        handover.otp_expiry = timezone.now() - timezone.timedelta(minutes=1)
+        handover.save(update_fields=['otp_expiry'])
+
+        response = self.client.post(reverse('custody:handover_detail', args=[claim.pk]), {
+            'otp': otp, 'id_checked': 'on', 'proof_photo': _small_jpeg(),
+        })
+        self.assertEqual(response.status_code, 200)
+        handover.refresh_from_db()
+        self.assertIsNone(handover.completed_at)
+
+    def test_three_wrong_otps_lock_until_resend(self):
+        claim = Claim.objects.create(found_item=self.found_item, claimant=self.claimant, status='APPROVED')
+        handover = Handover.objects.create(claim=claim, officer=self.officer)
+        send_otp(handover, self.claimant.email)
+        url = reverse('custody:handover_detail', args=[claim.pk])
+
+        for _ in range(Handover.MAX_OTP_ATTEMPTS):
+            self.client.post(url, {'otp': '000000', 'id_checked': 'on', 'proof_photo': _small_jpeg()})
+        handover.refresh_from_db()
+        self.assertTrue(handover.otp_locked())
+
+        # A 4th attempt, even with proof it would have been correct, still doesn't get checked.
+        otp = generate_otp()
+        from django.contrib.auth.hashers import make_password
+        handover.otp_hash = make_password(otp)
+        handover.save(update_fields=['otp_hash'])
+        response = self.client.post(url, {'otp': otp, 'id_checked': 'on', 'proof_photo': _small_jpeg()})
+        self.assertEqual(response.status_code, 302)  # redirected back, not completed
+        handover.refresh_from_db()
+        self.assertIsNone(handover.completed_at)
+
+    def test_proof_photo_required_to_complete_handover(self):
+        claim = Claim.objects.create(found_item=self.found_item, claimant=self.claimant, status='APPROVED')
+        handover = Handover.objects.create(claim=claim, officer=self.officer)
+        otp = send_otp(handover, self.claimant.email)
+
+        response = self.client.post(reverse('custody:handover_detail', args=[claim.pk]), {
+            'otp': otp, 'id_checked': 'on',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'field is required', status_code=200)
+        handover.refresh_from_db()
+        self.assertIsNone(handover.completed_at)
+
+    def test_correct_otp_with_photo_completes_handover(self):
+        claim = Claim.objects.create(found_item=self.found_item, claimant=self.claimant, status='APPROVED')
+        handover = Handover.objects.create(claim=claim, officer=self.officer)
+        otp = send_otp(handover, self.claimant.email)
+
+        response = self.client.post(reverse('custody:handover_detail', args=[claim.pk]), {
+            'otp': otp, 'id_checked': 'on', 'proof_photo': _small_jpeg(),
+        })
+        self.assertRedirects(response, reverse('custody:handover_receipt', args=[claim.pk]))
+        claim.refresh_from_db()
+        self.found_item.refresh_from_db()
+        handover.refresh_from_db()
+        self.assertEqual(claim.status, 'COMPLETED')
+        self.assertEqual(self.found_item.status, 'HANDED_OVER')
+        self.assertIsNotNone(handover.completed_at)
+        self.assertTrue(handover.proof_photo)

@@ -144,16 +144,19 @@ def item_detail(request, item_code):
         return render(request, 'items/item_detail_public.html', {'item': public_item})
 
     private_details = None
+    custody_history = None
     if is_security:
         private_details = [
             (d, decrypt_answer(d.answer_encrypted)) for d in PrivateDetail.objects.for_item(item)
         ]
+        custody_history = item.custody_records.select_related('actor').order_by('created_at')
 
     return render(request, 'items/item_detail_full.html', {
         'item': item,
         'is_owner': is_owner,
         'is_security': is_security,
         'private_details': private_details,
+        'custody_history': custody_history,
         'can_edit': item.is_editable_by(user),
         'can_close': item.is_closeable_by(user),
     })

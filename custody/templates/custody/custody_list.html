@@ -1,10 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Custody intake{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Custody intake</h1>
+<h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Intake</h1>
 <p class="text-sm text-slate-500 mb-4">Found items reported but not yet logged into physical custody.</p>
 
 {% include "partials/_security_nav.html" with active="custody" %}
+
+<form method="get" class="neo p-4 mb-4 flex gap-2 items-end flex-wrap">
+  {% for field in search_form %}
+    <div class="flex-1 min-w-[200px]">
+      <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+      {{ field }}
+    </div>
+  {% endfor %}
+  <button class="neo-btn px-4 py-2 font-semibold" type="submit">Find</button>
+  <a href="{% url 'custody:intake_create' %}" class="neo-btn px-4 py-2">Create on behalf of a finder</a>
+</form>
+
+{% if searched_item and searched_item.status == 'REPORTED' %}
+  <div class="neo p-4 mb-4 flex justify-between items-center">
+    <div>
+      <p class="font-medium">{{ searched_item.title }} <span class="text-xs text-slate-400">{{ searched_item.item_code }}</span></p>
+    </div>
+    <a href="{% url 'custody:custody_log' searched_item.pk %}" class="neo-btn px-3 py-1.5 text-sm">Log into custody</a>
+  </div>
+{% endif %}
 
 <div class="space-y-3">
   {% for item in items %}

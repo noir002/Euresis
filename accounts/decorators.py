@@ -27,6 +27,15 @@ def admin_required(view_func):
     return user_passes_test(check)(view_func)
 
 
+def security_or_admin_required(view_func):
+    """Function-view decorator: 403s anyone who is neither Security nor an Administrator."""
+    def check(user):
+        if user.is_authenticated and (user.is_security() or user.is_admin_role()):
+            return True
+        raise PermissionDenied
+    return user_passes_test(check)(view_func)
+
+
 class SecurityRequiredMixin(UserPassesTestMixin):
     """Class-view mixin: 403s anyone who isn't Security (or a superuser)."""
     raise_exception = True

@@ -187,3 +187,55 @@ class ItemEditCloseTest(TestCase):
         self.assertFalse(found_item.is_editable_by(self.other))
         response = self.client.get(reverse('item_edit', args=[found_item.item_code]))
         self.assertRedirects(response, reverse('item_detail', args=[found_item.item_code]))
+
+
+class AgeItemsCommandTest(TestCase):
+    """Phase 5.4: age_items moves expired, unclaimed found items to DISPOSAL_LIST and
+    skips anything with an open claim; it also warns once, not repeatedly."""
+
+    def setUp(self):
+        from custody.models import CustodyRecord
+        self.CustodyRecord = CustodyRecord
+        self.finder = User.objects.create_user('finder3@lpu.in', password='pw12345')
+        self.category = Category.objects.create(name='Bottles', retention_days=14)
+
+    def _found_item_in_custody_since(self, days_ago):
+        item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found bottle', category=self.category,
+            event_time=timezone.now(), reporter=self.finder, status='IN_CUSTODY',
+        )
+        record = self.CustodyRecord.objects.create(item=item, to_holder='Security custody')
+        self.CustodyRecord.objects.filter(pk=record.pk).update(
+            created_at=timezone.now() - timezone.timedelta(days=days_ago)
+        )
+        return item
+
+    def test_expired_unclaimed_item_moves_to_disposal_list(self):
+        from django.core.management import call_command
+        item = self._found_item_in_custody_since(days_ago=15)  # retention is 14 days
+        call_command('age_items', stdout=io.StringIO())
+        item.refresh_from_db()
+        self.assertEqual(item.status, 'DISPOSAL_LIST')
+
+    def test_item_with_open_claim_is_not_disposed(self):
+        from django.core.management import call_command
+        from claims.models import Claim
+        item = self._found_item_in_custody_since(days_ago=15)
+        claimant = User.objects.create_user('claimant3@lpu.in', password='pw12345')
+        Claim.objects.create(found_item=item, claimant=claimant, status='SUBMITTED')
+
+        call_command('age_items', stdout=io.StringIO())
+        item.refresh_from_db()
+        self.assertEqual(item.status, 'IN_CUSTODY')
+
+    def test_warning_sent_once_before_expiry_not_twice(self):
+        from django.core.management import call_command
+        item = self._found_item_in_custody_since(days_ago=10)  # 4 days left of a 14-day retention
+        call_command('age_items', stdout=io.StringIO())
+        item.refresh_from_db()
+        self.assertTrue(item.disposal_warning_sent)
+        self.assertEqual(item.status, 'IN_CUSTODY')
+        self.assertEqual(self.finder.notifications.count(), 1)
+
+        call_command('age_items', stdout=io.StringIO())  # running it again the same day must not re-warn
+        self.assertEqual(self.finder.notifications.count(), 1)

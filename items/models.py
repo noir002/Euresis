@@ -37,6 +37,13 @@ class Item(models.Model):
     event_time = models.DateTimeField(help_text='When the item was lost or found')
     status = models.CharField(max_length=20, blank=True, choices=FOUND_STATUS_CHOICES + LOST_STATUS_CHOICES)
     reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reported_items')
+    finder_note = models.CharField(
+        max_length=200, blank=True,
+        help_text='Set by Security when logging a found item on behalf of a walk-in finder.',
+    )
+    disposal_warning_sent = models.BooleanField(
+        default=False, help_text='A "nearing retention expiry" notice has gone out — see age_items.',
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -55,6 +62,13 @@ class Item(models.Model):
 
     def has_active_claim(self):
         return self.claims.filter(status__in=self.ACTIVE_CLAIM_STATUSES).exists()
+
+    def custody_since(self):
+        """When the item actually entered Security custody, for retention-period purposes —
+        falls back to the report date if it was never logged into custody (shouldn't normally
+        happen, but a safe default beats an AttributeError)."""
+        first_record = self.custody_records.order_by('created_at').first()
+        return first_record.created_at if first_record else self.created_at
 
     def is_editable_by(self, user):
         return user.is_authenticated and user.pk == self.reporter_id and not self.has_active_claim()

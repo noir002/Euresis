@@ -6,23 +6,139 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from accounts.decorators import security_required
+from accounts.decorators import admin_required, security_or_admin_required, security_required
+from catalog.models import Category
 from claims.models import Claim
 from claims.services import notify
 from core.services import log_action
-from items.models import Item
+from items.forms import ItemForm, PRIVATE_DETAIL_PAIRS
+from items.models import Item, ItemPhoto
+from items.services import PhotoValidationError, process_photo, save_private_details
 from matching.models import MatchSuggestion
+from matching.services import run_matching_for
 
-from .forms import CustodyLogForm, DisposalForm, HandoverCompleteForm
+from .forms import CustodyLogForm, DisposalForm, HandoverCompleteForm, IntakeSearchForm
 from .models import CustodyRecord, DisposalRecord, Handover
-from .services import send_otp, verify_otp
+from .services import can_resend_otp, send_otp, verify_otp
 
 
 @login_required
 @security_required
 def custody_list(request):
+    """Intake queue: found items reported but not yet physically logged into custody."""
     items = Item.objects.filter(kind=Item.KIND_FOUND, status='REPORTED').select_related('category', 'location').order_by('created_at')
-    return render(request, 'custody/custody_list.html', {'items': items})
+    search_form = IntakeSearchForm(request.GET or None)
+    searched_item = None
+    if request.GET.get('item_code'):
+        if search_form.is_valid():
+            code = search_form.cleaned_data['item_code'].strip().upper()
+            searched_item = Item.objects.filter(item_code=code, kind=Item.KIND_FOUND).first()
+            if searched_item is None:
+                messages.error(request, f'No found item with code "{code}". You can create one on their behalf below.')
+            elif searched_item.status != 'REPORTED':
+                messages.info(request, f'{searched_item.item_code} is already {searched_item.get_status_display()}.')
+    return render(request, 'custody/custody_list.html', {
+        'items': items, 'search_form': search_form, 'searched_item': searched_item,
+    })
+
+
+@login_required
+@security_required
+def intake_create(request):
+    """Security logs a found item on behalf of a walk-in finder who isn't using the portal."""
+    if request.method == 'POST':
+        form = ItemForm(request.POST)
+        labels = [request.POST.get(f'question_{i}', '').strip() for i in range(1, PRIVATE_DETAIL_PAIRS + 1)]
+        answers = [request.POST.get(f'answer_{i}', '').strip() for i in range(1, PRIVATE_DETAIL_PAIRS + 1)]
+        pairs = [(label, answer) for label, answer in zip(labels, answers) if label and answer]
+        finder_note = request.POST.get('finder_note', '').strip()[:200]
+
+        if len(pairs) < 2:
+            messages.error(request, 'Please provide at least 2 hidden question/answer pairs.')
+        elif form.is_valid():
+            item = form.save(commit=False)
+            item.kind = Item.KIND_FOUND
+            item.reporter = request.user
+            item.finder_note = finder_note
+            item.status = 'IN_CUSTODY'
+            item.save()
+            for f in request.FILES.getlist('photos')[:3]:
+                try:
+                    processed = process_photo(f)
+                except PhotoValidationError as exc:
+                    messages.warning(request, f'Skipped "{f.name}": {exc}')
+                    continue
+                ItemPhoto.objects.create(item=item, image=processed)
+            save_private_details(item, pairs)
+            CustodyRecord.objects.create(
+                item=item, from_holder=finder_note or 'Walk-in finder', to_holder='Security custody',
+                shelf_location=request.POST.get('shelf_location', '').strip(), actor=request.user,
+            )
+            run_matching_for(item)
+            log_action(request.user, 'intake_create', target_type='Item', target_id=item.item_code, details=finder_note)
+            messages.success(request, f'{item.item_code} logged into custody on behalf of the finder.')
+            return redirect('custody:custody_list')
+    else:
+        form = ItemForm()
+    return render(request, 'custody/intake_create.html', {
+        'form': form, 'pair_range': range(1, PRIVATE_DETAIL_PAIRS + 1),
+    })
+
+
+@login_required
+@security_required
+def custody_inventory(request):
+    """Items physically in custody right now, filterable by shelf and category, with an
+    ageing badge showing how many days are left before the category's retention period ends."""
+    items = (
+        Item.objects.filter(kind=Item.KIND_FOUND, status__in=['IN_CUSTODY', 'CLAIM_PENDING'])
+        .select_related('category').prefetch_related('custody_records').order_by('-created_at')
+    )
+    category_id = request.GET.get('category')
+    if category_id:
+        items = items.filter(category_id=category_id)
+    shelf = request.GET.get('shelf', '').strip()
+
+    rows = []
+    now = timezone.now()
+    for item in items:
+        record = item.custody_records.order_by('-created_at').first()
+        shelf_location = record.shelf_location if record else ''
+        if shelf and shelf.lower() not in shelf_location.lower():
+            continue
+        days_left = None
+        if item.category:
+            days_left = item.category.retention_days - (now - item.custody_since()).days
+        rows.append({'item': item, 'shelf_location': shelf_location, 'days_left': days_left})
+
+    return render(request, 'custody/custody_inventory.html', {
+        'rows': rows, 'categories': Category.objects.filter(is_active=True), 'selected_category': category_id, 'shelf': shelf,
+    })
+
+
+@login_required
+@security_required
+def custody_log(request, item_pk):
+    item = get_object_or_404(Item, pk=item_pk, kind=Item.KIND_FOUND)
+    if request.method == 'POST':
+        form = CustodyLogForm(request.POST)
+        if form.is_valid():
+            CustodyRecord.objects.create(
+                item=item,
+                from_holder=item.reporter.get_full_name(),
+                to_holder='Security custody',
+                shelf_location=form.cleaned_data['shelf_location'],
+                note=form.cleaned_data['note'],
+                actor=request.user,
+            )
+            item.status = 'IN_CUSTODY'
+            item.save(update_fields=['status'])
+            log_action(request.user, 'custody_log', target_type='Item', target_id=item.item_code, details=f'Shelf: {form.cleaned_data["shelf_location"]}')
+            messages.success(request, f'{item.item_code} logged into custody.')
+            return redirect('custody:custody_list')
+    else:
+        form = CustodyLogForm()
+    return render(request, 'custody/custody_log.html', {'item': item, 'form': form})
 
 
 @login_required
@@ -36,30 +152,6 @@ def match_review(request):
         'matches': matches,
         'threshold_pct': round(settings.MATCH_THRESHOLD * 100),
     })
-
-
-@login_required
-@security_required
-def custody_log(request, item_pk):
-    item = get_object_or_404(Item, pk=item_pk, kind=Item.KIND_FOUND)
-    if request.method == 'POST':
-        form = CustodyLogForm(request.POST)
-        if form.is_valid():
-            CustodyRecord.objects.create(
-                item=item,
-                from_holder=item.reporter.get_username(),
-                to_holder='Security custody',
-                shelf_location=form.cleaned_data['shelf_location'],
-                actor=request.user,
-            )
-            item.status = 'IN_CUSTODY'
-            item.save(update_fields=['status'])
-            log_action(request.user, 'custody_log', target_type='Item', target_id=item.item_code, details=f'Shelf: {form.cleaned_data["shelf_location"]}')
-            messages.success(request, f'{item.item_code} logged into custody.')
-            return redirect('custody:custody_list')
-    else:
-        form = CustodyLogForm()
-    return render(request, 'custody/custody_log.html', {'item': item, 'form': form})
 
 
 REVIEWABLE_Q = Q(status='PASSED') | Q(status='SUBMITTED', verify_in_person=True)
@@ -154,37 +246,55 @@ def handover_detail(request, claim_pk):
 
     if request.method == 'POST':
         if 'send_otp' in request.POST:
-            send_otp(handover, claim.claimant.email)
-            messages.success(request, 'OTP sent to the claimant (check console log in dev).')
+            if not can_resend_otp(handover):
+                messages.error(request, 'Please wait at least a minute between OTP sends.')
+            else:
+                send_otp(handover, claim.claimant.email)
+                messages.success(request, 'OTP sent to the claimant (check console log in dev).')
+            return redirect('custody:handover_detail', claim_pk=claim.pk)
+
+        if handover.otp_locked():
+            messages.error(request, 'Too many wrong codes. Send a new OTP to try again.')
             return redirect('custody:handover_detail', claim_pk=claim.pk)
 
         form = HandoverCompleteForm(request.POST, request.FILES)
         if form.is_valid():
             if not verify_otp(handover, form.cleaned_data['otp']):
-                messages.error(request, 'Invalid or expired OTP.')
+                if handover.otp_locked():
+                    messages.error(request, 'Too many wrong codes — send a new OTP to try again.')
+                else:
+                    remaining = handover.MAX_OTP_ATTEMPTS - handover.otp_attempts
+                    messages.error(request, f'Invalid or expired OTP. {remaining} attempt(s) left before you must resend.')
             else:
-                handover.officer = request.user
-                handover.id_checked = form.cleaned_data['id_checked']
-                handover.proof_photo = form.cleaned_data['proof_photo']
-                handover.completed_at = timezone.now()
-                handover.save()
+                try:
+                    proof_photo = process_photo(form.cleaned_data['proof_photo'])
+                except PhotoValidationError as exc:
+                    messages.error(request, f'Proof photo rejected: {exc}')
+                    return render(request, 'custody/handover_detail.html', {'claim': claim, 'handover': handover, 'form': form})
 
-                item = claim.found_item
-                item.status = 'HANDED_OVER'
-                item.save(update_fields=['status'])
-                claim.status = 'COMPLETED'
-                claim.save(update_fields=['status'])
-                if claim.lost_item_id:
-                    claim.lost_item.status = 'RESOLVED'
-                    claim.lost_item.save(update_fields=['status'])
+                with transaction.atomic():
+                    handover.officer = request.user
+                    handover.id_checked = form.cleaned_data['id_checked']
+                    handover.proof_photo = proof_photo
+                    handover.completed_at = timezone.now()
+                    handover.save()
 
-                CustodyRecord.objects.create(
-                    item=item,
-                    from_holder='Security custody',
-                    to_holder=claim.claimant.get_username(),
-                    shelf_location='',
-                    actor=request.user,
-                )
+                    item = claim.found_item
+                    item.status = 'HANDED_OVER'
+                    item.save(update_fields=['status'])
+                    claim.status = 'COMPLETED'
+                    claim.save(update_fields=['status'])
+                    if claim.lost_item_id:
+                        claim.lost_item.status = 'RESOLVED'
+                        claim.lost_item.save(update_fields=['status'])
+
+                    CustodyRecord.objects.create(
+                        item=item,
+                        from_holder='Security custody',
+                        to_holder=claim.claimant.get_full_name(),
+                        shelf_location='',
+                        actor=request.user,
+                    )
                 log_action(request.user, 'handover_complete', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
                 notify(claim.claimant, f'Handover for {item.item_code} is complete. Thank you!')
                 messages.success(request, 'Handover completed.')
@@ -204,34 +314,51 @@ def handover_receipt(request, claim_pk):
 
 
 @login_required
-@security_required
+@security_or_admin_required
 def disposal_list(request):
-    now = timezone.now()
-    open_claim_q = Q(claims__status__in=['SUBMITTED', 'PASSED', 'APPROVED'])
-    candidates = (
-        Item.objects.filter(kind=Item.KIND_FOUND)
-        .exclude(status__in=['HANDED_OVER', 'DISPOSED'])
-        .exclude(open_claim_q)
-        .select_related('category')
-        .distinct()
+    due_items = (
+        Item.objects.filter(kind=Item.KIND_FOUND, status='DISPOSAL_LIST')
+        .select_related('category', 'disposal')
+        .order_by('created_at')
     )
-    due = [item for item in candidates if item.category and (now - item.created_at).days >= item.category.retention_days]
-    return render(request, 'custody/disposal_list.html', {'items': due})
+    to_record = [item for item in due_items if not hasattr(item, 'disposal')]
+    to_approve = [item.disposal for item in due_items if hasattr(item, 'disposal') and not item.disposal.is_approved()]
+    return render(request, 'custody/disposal_list.html', {'to_record': to_record, 'to_approve': to_approve})
 
 
 @login_required
 @security_required
 def disposal_record(request, item_pk):
-    item = get_object_or_404(Item, pk=item_pk, kind=Item.KIND_FOUND)
+    item = get_object_or_404(Item, pk=item_pk, kind=Item.KIND_FOUND, status='DISPOSAL_LIST')
+    if hasattr(item, 'disposal'):
+        messages.info(request, 'This item already has a recorded disposal method awaiting approval.')
+        return redirect('custody:disposal_list')
     if request.method == 'POST':
         form = DisposalForm(request.POST)
         if form.is_valid():
-            DisposalRecord.objects.create(item=item, method=form.cleaned_data['method'], approved_by=request.user)
-            item.status = 'DISPOSED'
-            item.save(update_fields=['status'])
-            log_action(request.user, 'disposal', target_type='Item', target_id=item.item_code, details=form.cleaned_data['method'])
-            messages.success(request, f'{item.item_code} marked disposed ({form.cleaned_data["method"]}).')
+            DisposalRecord.objects.create(
+                item=item, method=form.cleaned_data['method'], note=form.cleaned_data['note'],
+                recorded_by=request.user,
+            )
+            log_action(request.user, 'disposal_record', target_type='Item', target_id=item.item_code, details=form.cleaned_data['method'])
+            messages.success(request, f'{item.item_code} recorded for disposal ({form.cleaned_data["method"]}) — awaiting administrator approval.')
             return redirect('custody:disposal_list')
     else:
         form = DisposalForm()
     return render(request, 'custody/disposal_record.html', {'item': item, 'form': form})
+
+
+@login_required
+@admin_required
+def disposal_approve(request, item_pk):
+    item = get_object_or_404(Item, pk=item_pk, kind=Item.KIND_FOUND, status='DISPOSAL_LIST')
+    disposal = get_object_or_404(DisposalRecord, item=item)
+    if request.method == 'POST':
+        disposal.approved_by = request.user
+        disposal.disposed_at = timezone.now()
+        disposal.save(update_fields=['approved_by', 'disposed_at'])
+        item.status = 'DISPOSED'
+        item.save(update_fields=['status'])
+        log_action(request.user, 'disposal_approve', target_type='Item', target_id=item.item_code, details=disposal.method)
+        messages.success(request, f'{item.item_code} disposal approved and finalised.')
+    return redirect('custody:disposal_list')

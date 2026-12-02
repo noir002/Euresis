@@ -1,9 +1,12 @@
 import csv
+import io
 import json
 
+from django.contrib import messages
+from django.core.management import call_command
 from django.db.models import Avg, Count, DurationField, ExpressionWrapper, F
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 from accounts.decorators import admin_required
 from claims.models import Claim
@@ -47,6 +50,15 @@ def _metrics():
 def admin_reports(request):
     metrics = _metrics()
     return render(request, 'reports/admin_reports.html', {'metrics': metrics})
+
+
+@admin_required
+def run_ageing(request):
+    if request.method == 'POST':
+        output = io.StringIO()
+        call_command('age_items', stdout=output)
+        messages.success(request, output.getvalue().strip() or 'Ageing run complete.')
+    return redirect('reports:admin_reports')
 
 
 @admin_required

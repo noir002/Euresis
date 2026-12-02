@@ -55,8 +55,36 @@ Visit http://127.0.0.1:8000/
 - `python manage.py seed_demo` — creates demo categories, locations, users, and 6 lost + 6 found
   items (4 of which are clear matches).
 - `python manage.py rematch` — recomputes match suggestions between all open lost/found items.
-- `python manage.py age_items` — closes stale lost reports (60+ days old) and reports found items
-  now eligible for disposal review.
+- `python manage.py age_items` — date-based maintenance, safe to run any time:
+  - closes LOST reports that have sat OPEN/MATCHED for 60+ days;
+  - warns a found item's reporter (and any matched lost-report owners) once, 7 days before its
+    category's retention period runs out;
+  - moves a found item to the disposal list once its retention period has expired **and it has no
+    open claim** (an active claim always takes priority over disposal).
+
+  An Administrator can also trigger it on demand from the "Run ageing now" button on `/reports/`.
+
+### Scheduling `age_items` and `rematch`
+
+Both commands are idempotent and safe to run repeatedly, so a simple periodic schedule is enough —
+no task queue needed.
+
+**Linux/macOS (cron)** — edit the crontab for the user that owns the venv (`crontab -e`) and run
+`age_items` daily and `rematch` every 15 minutes:
+
+```cron
+0 2 * * * cd /path/to/euresis && venv/bin/python manage.py age_items >> /path/to/euresis/logs/age_items.log 2>&1
+*/15 * * * * cd /path/to/euresis && venv/bin/python manage.py rematch >> /path/to/euresis/logs/rematch.log 2>&1
+```
+
+**Windows (Task Scheduler)** — create a Basic Task for each command: Action = "Start a program",
+Program = `C:\path\to\euresis\venv\Scripts\python.exe`, Arguments = `manage.py age_items`,
+Start in = `C:\path\to\euresis`. Set the trigger to Daily (age_items) or Daily repeating every 15
+minutes (rematch).
+
+**On a hosting platform** (Render, Railway, etc.) — use that platform's own cron/scheduled-job
+feature to run `python manage.py age_items` and `python manage.py rematch` on the same schedule
+against the deployed app's environment.
 
 ## Demo accounts (password: `demo1234`)
 

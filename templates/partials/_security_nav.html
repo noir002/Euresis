@@ -1,9 +1,10 @@
 {% comment %}
 Usage: {% include "partials/_security_nav.html" with active="custody" %}
-`active` is one of: custody, claims, matches, handover, disposal
+`active` is one of: custody, inventory, claims, matches, handover, disposal
 {% endcomment %}
 <div class="flex gap-2 mb-6 flex-wrap">
-  <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'custody' %}text-indigo-700{% endif %}">Custody intake</a>
+  <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'custody' %}text-indigo-700{% endif %}">Intake</a>
+  <a href="{% url 'custody:custody_inventory' %}" class="neo-btn px-3 py-1.5 {% if active == 'inventory' %}text-indigo-700{% endif %}">Inventory</a>
   <a href="{% url 'custody:claims_review' %}" class="neo-btn px-3 py-1.5 {% if active == 'claims' %}text-indigo-700{% endif %}">Claims review</a>
   <a href="{% url 'custody:match_review' %}" class="neo-btn px-3 py-1.5 {% if active == 'matches' %}text-indigo-700{% endif %}">Match review</a>
   <a href="{% url 'custody:handover_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'handover' %}text-indigo-700{% endif %}">Handover</a>

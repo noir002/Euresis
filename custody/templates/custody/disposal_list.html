@@ -1,22 +1,50 @@
 {% extends "base.html" %}
 {% block title %}Disposal{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Disposal</h1>
-<p class="text-sm text-slate-500 mb-4">Found items past their category retention period with no open claim.</p>
+<h1 class="text-2xl font-bold text-slate-800 mb-1">Disposal</h1>
+<p class="text-sm text-slate-500 mb-4">Found items past their category retention period with no open claim. Security records a method, then an Administrator approves it.</p>
 
-{% include "partials/_security_nav.html" with active="disposal" %}
+{% if user.is_security %}{% include "partials/_security_nav.html" with active="disposal" %}{% endif %}
 
-<div class="space-y-3">
-  {% for item in items %}
-    <div class="neo p-4 flex justify-between items-center">
-      <div>
-        <p class="font-medium">{{ item.title }} <span class="text-xs text-slate-400">{{ item.item_code }}</span></p>
-        <p class="text-sm text-slate-500">{{ item.category }} (retention {{ item.category.retention_days }}d) · reported {{ item.created_at|date:"d M Y" }}</p>
+<div class="neo p-4 mb-5">
+  <h2 class="font-semibold mb-3">Awaiting a recorded method {% if user.is_security %}(you can record these){% endif %}</h2>
+  <div class="space-y-3">
+    {% for item in to_record %}
+      <div class="neo-inset p-4 flex justify-between items-center">
+        <div>
+          <p class="font-medium">{{ item.title }} <span class="text-xs text-slate-400">{{ item.item_code }}</span></p>
+          <p class="text-sm text-slate-500">{{ item.category }} (retention {{ item.category.retention_days }}d) · reported {{ item.created_at|date:"d M Y" }}</p>
+        </div>
+        {% if user.is_security %}
+          <a href="{% url 'custody:disposal_record' item.pk %}" class="neo-btn px-3 py-1.5 text-sm">Record disposal</a>
+        {% endif %}
       </div>
-      <a href="{% url 'custody:disposal_record' item.pk %}" class="neo-btn px-3 py-1.5 text-sm">Record disposal</a>
-    </div>
-  {% empty %}
-    <p class="text-slate-500">Nothing due for disposal.</p>
-  {% endfor %}
+    {% empty %}
+      <p class="text-slate-500">Nothing waiting on a recorded method.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="neo p-4">
+  <h2 class="font-semibold mb-3">Awaiting administrator approval {% if user.is_admin_role %}(you can approve these){% endif %}</h2>
+  <div class="space-y-3">
+    {% for disposal in to_approve %}
+      <div class="neo-inset p-4 flex justify-between items-center">
+        <div>
+          <p class="font-medium">{{ disposal.item.title }} <span class="text-xs text-slate-400">{{ disposal.item.item_code }}</span></p>
+          <p class="text-sm text-slate-500">Method: {{ disposal.get_method_display }} &middot; recorded by {{ disposal.recorded_by.get_full_name }} on {{ disposal.recorded_at|date:"d M Y" }}</p>
+          {% if disposal.note %}<p class="text-xs italic text-slate-400">"{{ disposal.note }}"</p>{% endif %}
+        </div>
+        {% if user.is_admin_role %}
+          <form method="post" action="{% url 'custody:disposal_approve' disposal.item.pk %}" onsubmit="return confirm('Approve this disposal? This cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="neo-btn px-3 py-1.5 text-sm text-red-700">Approve &amp; dispose</button>
+          </form>
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="text-slate-500">Nothing waiting on approval.</p>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

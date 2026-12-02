@@ -3,7 +3,13 @@
 {% block content %}
 <div class="flex justify-between items-center mb-6 flex-wrap gap-2">
   <h1 class="text-2xl font-bold text-slate-800">Administrator reports</h1>
-  <a href="{% url 'reports:admin_reports_csv' %}" class="neo-btn px-4 py-2 text-sm">Download CSV</a>
+  <div class="flex gap-2">
+    <form method="post" action="{% url 'reports:run_ageing' %}" onsubmit="return confirm('Run the ageing job now? This will warn owners and move expired items to the disposal list.');">
+      {% csrf_token %}
+      <button type="submit" class="neo-btn px-4 py-2 text-sm">Run ageing now</button>
+    </form>
+    <a href="{% url 'reports:admin_reports_csv' %}" class="neo-btn px-4 py-2 text-sm">Download CSV</a>
+  </div>
 </div>
 
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
