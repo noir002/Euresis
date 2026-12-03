@@ -1,15 +1,52 @@
 # Euresis — Campus Lost & Found
 
-A Django 5 + Tailwind (CDN) demo app for reporting, matching, claiming, and handing over lost/found
-items on campus, with security custody tracking, OTP-verified handovers, and an admin reports page.
+A Django 5 + Tailwind (CDN) campus lost & found system: report a lost or found item, get matched
+automatically, claim with hidden-detail verification, and hand over in person with an OTP and a
+proof photo — all with a Security desk, an audit trail, and an admin reports dashboard.
 
-## Stack
+**Live demo:** _add your deployed URL here after Phase 9.3 (see "Deployment" below)._
+
+## Features
+
+- **Email-based accounts** with three roles — Student/Staff, Security, Administrator — enforced
+  server-side on every protected view, not just hidden in the nav.
+- **Report lost or found items** with photos (EXIF/GPS automatically stripped), a category and
+  location picker, and — for a found item — hidden verification questions only the real owner could
+  answer.
+- **Automatic matching**: a weighted scoring engine (category, text similarity, location, recency)
+  suggests likely lost/found pairs and notifies the lost report's owner.
+- **Claim verification**: a claimant answers the hidden questions (3 attempts before the claim
+  locks and Security is alerted), or — if there aren't enough questions to verify automatically —
+  the claim goes straight to an in-person Security check.
+- **Security desk**: an intake queue, a custody inventory with retention-deadline badges, claim
+  review (approve/reject, with one claim's approval automatically rejecting the others on that
+  item), OTP-verified handover with a required proof photo, and a two-step disposal process
+  (Security records a method, an Administrator approves it).
+- **Notifications & activity log**: every workflow event sends an in-app notification plus a
+  matching email (console-only in dev); every claim decision, handover, custody change, and
+  disposal is recorded in a read-only audit trail.
+- **Dashboards & reports**: a student dashboard (reports, live match counts, claims, recent
+  notifications), a Security dashboard (at-a-glance operational counts), and an Administrator
+  reports page (return rate, days-to-return, verification failure rate, category/location charts,
+  CSV export) with a reduced view for Security.
+- **Automated ageing**: a daily job closes stale lost reports, warns owners as a found item nears
+  its retention deadline, and moves unclaimed items to a disposal list — all idempotent and safe to
+  run on a schedule or trigger on demand.
+
+## Screenshots
+
+_Add screenshots of the public board, the report form, Security's claims review, and the admin
+reports page here before sharing this README externally._
+
+## Tech stack
 
 - Python 3.12 (tested on 3.11+), Django 5
 - PostgreSQL via `DATABASE_URL`, falling back to SQLite instantly if unset
 - Django templates + Tailwind CSS (CDN) — no React, no REST API, no Docker
 - Pillow for photo processing (EXIF/GPS stripping, resizing)
 - `cryptography` (Fernet) for encrypting private verification answers
+- Chart.js (CDN) for the reports page
+- Gunicorn + WhiteNoise for production serving
 
 ## Landing page
 
@@ -24,7 +61,7 @@ not share `templates/base.html` with the rest of the app, by design, since it's 
 shell. Note: the landing export spells the brand "Eurasis"; the Django project/app names and the rest
 of the UI still say "Euresis" — reconcile this if you want one consistent spelling everywhere.
 
-## Setup
+## Local setup
 
 ```bash
 python -m venv venv
@@ -48,7 +85,20 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Visit http://127.0.0.1:8000/
+Visit http://127.0.0.1:8000/. See `docs/DEMO_SCRIPT.md` for a guided 8-step walkthrough of the full
+report → match → claim → verify → approve → handover → receipt flow using the seed accounts below.
+
+## Demo accounts (password: `Demo@1234`)
+
+Login is by email, not username.
+
+| Email               | Full name        | Role                     |
+|---------------------|------------------|--------------------------|
+| student1@lpu.in     | Student One      | Student/Staff            |
+| student2@lpu.in     | Student Two      | Student/Staff            |
+| staff1@lpu.in       | Staff One        | Student/Staff            |
+| security@lpu.in     | Security Officer | Security                 |
+| admin@lpu.in        | Admin User       | Administrator (superuser)|
 
 ## Management commands
 
@@ -89,23 +139,39 @@ minutes (rematch).
 feature to run `python manage.py age_items` and `python manage.py rematch` on the same schedule
 against the deployed app's environment.
 
-## Demo accounts (password: `Demo@1234`)
-
-Login is by email, not username.
-
-| Email               | Full name        | Role                     |
-|---------------------|------------------|--------------------------|
-| student1@lpu.in     | Student One      | Student/Staff            |
-| student2@lpu.in     | Student Two      | Student/Staff            |
-| staff1@lpu.in       | Staff One        | Student/Staff            |
-| security@lpu.in     | Security Officer | Security                 |
-| admin@lpu.in        | Admin User       | Administrator (superuser)|
-
 ## Running tests
 
 ```bash
 python manage.py test
 ```
+
+76 tests cover: public board/detail privacy for every item status, EXIF/GPS stripping, the matching
+formula plus a ≥70% recall check against `matching/fixtures/eval_pairs.json`, claim verification
+(pass/fail/lock), a finder being blocked from claiming their own item, concurrent claim approval
+safety, the full OTP handover flow, ageing/disposal transitions, and role access on every
+`/security/` and `/reports/` URL (302 for a guest, 403 for a logged-in student).
+
+## Deployment (Render or Railway, free tier)
+
+1. Push this repo to GitHub.
+2. Create a new Web Service from the repo. Build command: `./build.sh` (runs
+   `pip install -r requirements.txt`, `collectstatic`, and `migrate` — see `build.sh`). Start
+   command: `gunicorn euresis.wsgi`.
+3. Add a managed PostgreSQL database and set its connection string as the `DATABASE_URL` env var.
+4. Set the rest of the environment variables from `.env.example`: a long random `SECRET_KEY`
+   (`python -c "import secrets; print(secrets.token_urlsafe(50))"`), `DEBUG=False`,
+   `ALLOWED_HOSTS` (your service's domain — required once `DEBUG=False`), `SITE_URL` (used in
+   absolute links inside emails), `FERNET_KEY`, and real SMTP credentials
+   (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` plus `EMAIL_HOST`/`EMAIL_PORT`/
+   `EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD`/`EMAIL_USE_TLS`) so handover OTPs actually get delivered.
+5. **Media storage**: uploaded photos are written to local disk (`MEDIA_ROOT`), which most free
+   tiers wipe on every redeploy. Attach a persistent disk to the service and point `MEDIA_ROOT` at
+   it, or swap in an object-storage backend (S3-compatible) for production use — either way, don't
+   rely on the filesystem surviving a redeploy on a free plan.
+6. Run `python manage.py check --deploy` against the production settings before going live, and
+   create an admin account with `python manage.py createsuperuser` (or run `seed_demo` for a demo
+   deployment).
+7. Add the live URL to this README (top of file) and to the GitHub repo's "About" section.
 
 ## Notifications and activity log
 
@@ -122,13 +188,15 @@ Every claim decision, handover, custody change, disposal, and account deletion i
 in the read-only `ActivityLog` (`core.services.log_action()`), visible to Administrators in
 `/admin/`. Passwords, OTPs, and verification answers are never written to either log.
 
-## Notes
+## Security & privacy notes
 
 - OTP handover codes and other transactional email are printed to the console (dev email backend).
 - Private verification Q&A answers are Fernet-encrypted at rest and never exposed on the public
-  board, in dashboards, or to anyone other than security staff during the claim flow.
+  board, in dashboards, or to anyone other than security staff during the claim flow — see
+  `docs/PUBLIC_PRIVATE_FIELDS.md` for the full public/private field breakdown.
 - Role checks (Security / Administrator) are enforced server-side on every protected view, not just
-  hidden in the UI.
+  hidden in the UI — including redirecting an anonymous guest to login (302) rather than a bare 403,
+  on every `/security/` and `/reports/` URL.
 - Item and handover photos are never linked by their raw `/media/...` path — every template goes
   through `items.views.serve_photo` / `custody.views.serve_handover_photo`, which re-checks the
   viewer's permission on every request. A photo stops being servable the moment its item is handed

@@ -3,6 +3,7 @@ import io
 import json
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.management import call_command
 from django.db.models import Count, DurationField, ExpressionWrapper, F, Q
 from django.db.models.functions import TruncDate
@@ -95,6 +96,7 @@ def _parse_range(request):
     return start, end
 
 
+@login_required
 @security_or_admin_required
 def admin_reports(request):
     """Administrators see the full report; Security sees a reduced version (no financial/
@@ -109,6 +111,7 @@ def admin_reports(request):
     })
 
 
+@login_required
 @admin_required
 def run_ageing(request):
     if request.method == 'POST':
@@ -118,6 +121,7 @@ def run_ageing(request):
     return redirect('reports:admin_reports')
 
 
+@login_required
 @admin_required
 def admin_reports_csv(request):
     start, end = _parse_range(request)

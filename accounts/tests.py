@@ -1,3 +1,4 @@
+from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
@@ -60,3 +61,15 @@ class RoleMixinTest(TestCase):
         request.user = self.student
         with self.assertRaises(PermissionDenied):
             _AdminOnlyView.as_view()(request)
+
+    def test_security_mixin_redirects_an_anonymous_visitor_instead_of_403ing(self):
+        request = self.factory.get('/fake-security-only/')
+        request.user = AnonymousUser()
+        response = _SecurityOnlyView.as_view()(request)
+        self.assertEqual(response.status_code, 302)
+
+    def test_admin_mixin_redirects_an_anonymous_visitor_instead_of_403ing(self):
+        request = self.factory.get('/fake-admin-only/')
+        request.user = AnonymousUser()
+        response = _AdminOnlyView.as_view()(request)
+        self.assertEqual(response.status_code, 302)
