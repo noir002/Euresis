@@ -54,8 +54,3 @@ def save_private_details(item, qa_pairs):
 
     for label, answer in qa_pairs:
         PrivateDetail.objects.create(item=item, question_label=label, answer_encrypted=encrypt_answer(answer))
-
-
-def notify(user, message, link=''):
-    from .models import Notification
-    return Notification.objects.create(user=user, message=message, link=link)

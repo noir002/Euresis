@@ -11,6 +11,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('security/', include('custody.urls')),
     path('reports/', include('reports.urls')),
+    path('notifications/', include('notifications.urls')),
     path('', include('claims.urls')),
     path('', include('items.urls')),
 ]

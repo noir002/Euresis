@@ -4,8 +4,8 @@ from django.utils import timezone
 
 from core.services import log_action
 from items.models import Item
-from items.services import notify
 from matching.models import MatchSuggestion
+from notifications.services import notify
 
 STALE_LOST_DAYS = 60
 WARNING_WINDOW_DAYS = 7
@@ -61,10 +61,17 @@ class Command(BaseCommand):
         count = 0
         for item in self._eligible_found_items().filter(disposal_warning_sent=False):
             if 0 < self._days_until_expiry(item, now) <= WARNING_WINDOW_DAYS:
-                notify(item.reporter, f'{item.item_code} will be eligible for disposal soon unless claimed.')
+                notify(
+                    item.reporter, f'{item.item_code} will be eligible for disposal soon unless claimed.',
+                    subject=f'{item.item_code} will be eligible for disposal soon', template='disposal_warning',
+                )
                 for suggestion in MatchSuggestion.objects.filter(found_item=item, dismissed=False).select_related('lost_item'):
-                    notify(suggestion.lost_item.reporter,
-                           f'A found item matching your lost report ({suggestion.lost_item.item_code}) will be eligible for disposal soon.')
+                    notify(
+                        suggestion.lost_item.reporter,
+                        f'A found item matching your lost report ({suggestion.lost_item.item_code}) will be eligible for disposal soon.',
+                        subject=f'A matching item for {suggestion.lost_item.item_code} will be eligible for disposal soon',
+                        template='disposal_warning',
+                    )
                 item.disposal_warning_sent = True
                 item.save(update_fields=['disposal_warning_sent'])
                 log_action(None, 'disposal_warning', target_type='Item', target_id=item.item_code,
@@ -79,7 +86,10 @@ class Command(BaseCommand):
             if self._days_until_expiry(item, now) <= 0:
                 item.status = 'DISPOSAL_LIST'
                 item.save(update_fields=['status'])
-                notify(item.reporter, f'{item.item_code} has reached its retention limit and moved to the disposal list.')
+                notify(
+                    item.reporter, f'{item.item_code} has reached its retention limit and moved to the disposal list.',
+                    subject=f'{item.item_code} has moved to the disposal list', template='disposal_warning',
+                )
                 log_action(None, 'disposal_list', target_type='Item', target_id=item.item_code,
                            details='Retention period expired with no open claim.')
                 count += 1

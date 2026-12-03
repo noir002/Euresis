@@ -10,7 +10,7 @@ import difflib
 from django.utils import timezone
 
 from core.crypto import decrypt_answer
-from items.services import notify  # re-exported for convenience
+from notifications.services import notify
 
 from .models import Claim, VerificationAnswer
 
@@ -58,7 +58,10 @@ def start_claim(found_item, user, lost_item=None, note=''):
         claim.save(update_fields=['verify_in_person'])
         found_item.status = 'CLAIM_PENDING'
         found_item.save(update_fields=['status'])
-        notify(found_item.reporter, f'A claim on {found_item.item_code} needs in-person verification by security.')
+        notify(
+            found_item.reporter, f'A claim on {found_item.item_code} needs in-person verification by security.',
+            subject=f'A claim on {found_item.item_code} needs your attention', template='new_claim',
+        )
     return claim
 
 
@@ -89,10 +92,16 @@ def verify_and_record(claim, submitted):
         claim.status = 'PASSED'
         found_item.status = 'CLAIM_PENDING'
         found_item.save(update_fields=['status'])
-        notify(found_item.reporter, f'A claim on {found_item.item_code} passed verification and awaits your review.')
+        notify(
+            found_item.reporter, f'A claim on {found_item.item_code} passed verification and awaits your review.',
+            subject=f'A claim on {found_item.item_code} is ready for your review', template='new_claim',
+        )
     elif claim.attempts >= MAX_ATTEMPTS:
         claim.status = 'LOCKED'
-        notify(found_item.reporter, f'A claimant failed verification {MAX_ATTEMPTS} times on {found_item.item_code}.')
+        notify(
+            found_item.reporter, f'A claimant failed verification {MAX_ATTEMPTS} times on {found_item.item_code}.',
+            subject=f'A claim on {found_item.item_code} is locked', template='new_claim',
+        )
         _notify_security(found_item, 'A claim was locked after 3 failed verification attempts.')
     else:
         claim.status = 'FAILED'
@@ -103,7 +112,10 @@ def verify_and_record(claim, submitted):
 def _notify_security(found_item, message):
     from accounts.models import User
     for officer in User.objects.filter(groups__name='Security').distinct():
-        notify(officer, f'{found_item.item_code}: {message}')
+        notify(
+            officer, f'{found_item.item_code}: {message}',
+            subject=f'{found_item.item_code}: security attention needed', template='new_claim',
+        )
 
 
 def withdraw_claim(claim):

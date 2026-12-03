@@ -5,7 +5,6 @@ from . import views
 urlpatterns = [
     path('board/', views.public_board, name='public_board'),
     path('dashboard/', views.dashboard, name='dashboard'),
-    path('notifications/<int:pk>/read/', views.mark_notification_read, name='mark_notification_read'),
 
     path('items/report/lost/', views.report_lost, name='report_lost'),
     path('items/report/found/', views.report_found, name='report_found'),

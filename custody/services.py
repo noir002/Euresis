@@ -1,10 +1,10 @@
 import secrets
 from datetime import timedelta
 
-from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
-from django.core.mail import send_mail
 from django.utils import timezone
+
+from notifications.services import send_otp_email
 
 OTP_VALIDITY_MINUTES = 10
 OTP_RESEND_COOLDOWN_SECONDS = 60
@@ -20,13 +20,8 @@ def send_otp(handover, email):
     handover.otp_expiry = timezone.now() + timedelta(minutes=OTP_VALIDITY_MINUTES)
     handover.otp_attempts = 0
     handover.save(update_fields=['otp_hash', 'otp_expiry', 'otp_attempts'])
-    send_mail(
-        subject='Euresis handover OTP',
-        message=f'Your one-time code for collecting your item is {otp}. It expires in {OTP_VALIDITY_MINUTES} minutes.',
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[email] if email else [],
-        fail_silently=True,
-    )
+    if email:
+        send_otp_email(email, otp, OTP_VALIDITY_MINUTES)
     return otp
 
 

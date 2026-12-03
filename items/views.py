@@ -212,13 +212,3 @@ def dismiss_match(request, item_code, match_pk):
         match.save(update_fields=['dismissed'])
         messages.success(request, 'Dismissed — we won\'t suggest that one again.')
     return redirect('item_matches', item_code=item.item_code)
-
-
-@login_required
-def mark_notification_read(request, pk):
-    notif = get_object_or_404(request.user.notifications, pk=pk)
-    notif.read = True
-    notif.save(update_fields=['read'])
-    if notif.link:
-        return redirect(notif.link)
-    return redirect('dashboard')

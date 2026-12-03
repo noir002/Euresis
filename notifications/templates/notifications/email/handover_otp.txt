@@ -1,0 +1,5 @@
+{% extends "notifications/email/base.txt" %}
+{% block heading %}Your handover code{% endblock %}
+{% block body %}Give this code to the security officer to collect your item: {{ otp }}
+
+It expires in {{ validity_minutes }} minutes. If you didn't request this, you can ignore this email.{% endblock %}

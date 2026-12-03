@@ -11,7 +11,7 @@ import re
 from django.conf import settings
 from django.urls import reverse
 
-from items.services import notify
+from notifications.services import notify
 
 from .models import MatchSuggestion
 
@@ -127,6 +127,7 @@ def _consider_pair(lost, found):
             lost.reporter,
             f'A possible match was found for your lost report {lost.item_code}.',
             link=reverse('item_matches', args=[lost.item_code]),
+            subject=f'Possible match for your lost report {lost.item_code}', template='possible_match',
         )
     return suggestion
 

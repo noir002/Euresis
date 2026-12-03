@@ -1,0 +1,9 @@
+Euresis — LPU Lost & Found
+{% block heading %}Notification{% endblock %}
+
+{% block body %}{{ message }}{% endblock %}
+{% if link_absolute %}
+Open Euresis: {{ link_absolute }}
+{% endif %}
+--
+You're receiving this because you have an account on the Euresis campus lost & found portal.

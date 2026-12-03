@@ -9,11 +9,14 @@
 
 {% if notifications %}
 <div class="neo p-4 mb-6">
-  <h2 class="font-semibold mb-2">Notifications</h2>
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="font-semibold">Notifications</h2>
+    <a href="{% url 'notifications:notification_list' %}" class="text-indigo-700 underline text-sm">View all</a>
+  </div>
   <ul class="space-y-1 text-sm">
     {% for n in notifications %}
-      <li class="{% if not n.read %}font-semibold{% endif %}">
-        <a href="{% url 'mark_notification_read' n.pk %}" class="hover:underline">{{ n.message }}</a>
+      <li class="{% if not n.is_read %}font-semibold{% endif %}">
+        <a href="{% url 'notifications:mark_notification_read' n.pk %}" class="hover:underline">{{ n.message }}</a>
         <span class="text-slate-400 text-xs">· {{ n.created_at|date:"d M, H:i" }}</span>
       </li>
     {% endfor %}

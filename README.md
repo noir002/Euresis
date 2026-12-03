@@ -103,6 +103,21 @@ Login is by email, not username.
 python manage.py test
 ```
 
+## Notifications and activity log
+
+Every notable event (a possible match, a claim update, a handover OTP, an item returned, a
+retention warning) goes through `notifications.services.notify()`, which both creates an in-app
+`Notification` and emails a matching plain-text + HTML message (`notifications/templates/
+notifications/email/`). A failed email is logged and swallowed — it never crashes the request
+that triggered it, and the in-app notification is kept either way. The navbar bell shows the
+current user's unread count (`notifications.context_processors.unread_count`); `/notifications/`
+lists the full history with a "mark all read" action. OTP codes are **never** put in an in-app
+notification — `send_otp_email()` sends them by email only, bypassing `notify()` entirely.
+
+Every claim decision, handover, custody change, disposal, and account deletion is also recorded
+in the read-only `ActivityLog` (`core.services.log_action()`), visible to Administrators in
+`/admin/`. Passwords, OTPs, and verification answers are never written to either log.
+
 ## Notes
 
 - OTP handover codes and other transactional email are printed to the console (dev email backend).

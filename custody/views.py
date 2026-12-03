@@ -9,13 +9,13 @@ from django.utils import timezone
 from accounts.decorators import admin_required, security_or_admin_required, security_required
 from catalog.models import Category
 from claims.models import Claim
-from claims.services import notify
 from core.services import log_action
 from items.forms import ItemForm, PRIVATE_DETAIL_PAIRS
 from items.models import Item, ItemPhoto
 from items.services import PhotoValidationError, process_photo, save_private_details
 from matching.models import MatchSuggestion
 from matching.services import run_matching_for
+from notifications.services import notify
 
 from .forms import CustodyLogForm, DisposalForm, HandoverCompleteForm, IntakeSearchForm
 from .models import CustodyRecord, DisposalRecord, Handover
@@ -210,12 +210,18 @@ def claim_decide(request, claim_pk, decision):
                     other.decided_at = now
                     other.reject_reason = 'Another claim was approved.'
                     other.save(update_fields=['status', 'decided_by', 'decided_at', 'reject_reason'])
-                    notify(other.claimant, f'Your claim on {item.item_code} was rejected by security.')
+                    notify(
+                        other.claimant, f'Your claim on {item.item_code} was rejected by security.',
+                        subject=f'Your claim on {item.item_code} was rejected', template='claim_rejected',
+                    )
         except IntegrityError:
             messages.error(request, 'Another officer already approved a different claim on this item.')
             return redirect('custody:claims_review')
 
-        notify(claim.claimant, f'Your claim on {item.item_code} was approved! Visit security for handover.')
+        notify(
+            claim.claimant, f'Your claim on {item.item_code} was approved! Visit security for handover.',
+            subject=f'Your claim on {item.item_code} was approved', template='claim_approved',
+        )
         log_action(request.user, 'claim_approve', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
     else:
         with transaction.atomic():
@@ -224,7 +230,11 @@ def claim_decide(request, claim_pk, decision):
             claim.decided_at = now
             claim.reject_reason = reason
             claim.save(update_fields=['status', 'decided_by', 'decided_at', 'reject_reason'])
-        notify(claim.claimant, f'Your claim on {claim.found_item.item_code} was rejected by security.' + (f' Reason: {reason}' if reason else ''))
+        notify(
+            claim.claimant,
+            f'Your claim on {claim.found_item.item_code} was rejected by security.' + (f' Reason: {reason}' if reason else ''),
+            subject=f'Your claim on {claim.found_item.item_code} was rejected', template='claim_rejected',
+        )
         log_action(request.user, 'claim_reject', target_type='Item', target_id=claim.found_item.item_code, details=f'Claim #{claim.pk} ({reason})')
 
     messages.success(request, f'Claim #{claim.pk} {decision}d.')
@@ -296,7 +306,10 @@ def handover_detail(request, claim_pk):
                         actor=request.user,
                     )
                 log_action(request.user, 'handover_complete', target_type='Item', target_id=item.item_code, details=f'Claim #{claim.pk}')
-                notify(claim.claimant, f'Handover for {item.item_code} is complete. Thank you!')
+                notify(
+                    claim.claimant, f'Handover for {item.item_code} is complete. Thank you!',
+                    subject=f'{item.item_code} has been returned to you', template='item_returned',
+                )
                 messages.success(request, 'Handover completed.')
                 return redirect('custody:handover_receipt', claim_pk=claim.pk)
     else:
