@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from catalog.models import Category, Location
@@ -113,7 +114,11 @@ def my_reports(request):
 
 @login_required
 def dashboard(request):
-    my_lost = Item.objects.filter(reporter=request.user, kind=Item.KIND_LOST).order_by('-created_at')
+    my_lost = (
+        Item.objects.filter(reporter=request.user, kind=Item.KIND_LOST)
+        .annotate(match_count=Count('match_as_lost', filter=Q(match_as_lost__dismissed=False)))
+        .order_by('-created_at')
+    )
     my_found = Item.objects.filter(reporter=request.user, kind=Item.KIND_FOUND).order_by('-created_at')
     my_claims = Claim.objects.filter(claimant=request.user).select_related('found_item').order_by('-id')
     notifications = request.user.notifications.order_by('-id')[:20]

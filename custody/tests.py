@@ -225,3 +225,66 @@ class HandoverFlowTest(TestCase):
         self.assertEqual(self.found_item.status, 'HANDED_OVER')
         self.assertIsNotNone(handover.completed_at)
         self.assertTrue(handover.proof_photo)
+
+
+class SecurityDashboardTest(TestCase):
+    def setUp(self):
+        from catalog.models import Category
+
+        security_group, _ = Group.objects.get_or_create(name='Security')
+        self.officer = User.objects.create_user('officer2@lpu.in', password='pw12345')
+        self.officer.groups.add(security_group)
+        self.client.login(email='officer2@lpu.in', password='pw12345')
+
+        self.finder = User.objects.create_user('finder5@lpu.in', password='pw12345')
+        self.claimant = User.objects.create_user('claimant5@lpu.in', password='pw12345')
+        self.category = Category.objects.create(name='Keys', retention_days=30)
+
+    def test_counts_reflect_current_state(self):
+        from custody.models import CustodyRecord
+
+        in_custody = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found keys', category=self.category,
+            event_time=timezone.now(), reporter=self.finder, status='IN_CUSTODY',
+        )
+        pending_item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found bag', event_time=timezone.now(), reporter=self.finder, status='CLAIM_PENDING',
+        )
+        Claim.objects.create(found_item=pending_item, claimant=self.claimant, status='PASSED')
+
+        locked_item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found wallet', event_time=timezone.now(), reporter=self.finder,
+        )
+        Claim.objects.create(found_item=locked_item, claimant=self.claimant, status='LOCKED')
+
+        completed_claim = Claim.objects.create(
+            found_item=Item.objects.create(
+                kind=Item.KIND_FOUND, title='Found phone', event_time=timezone.now(),
+                reporter=self.finder, status='HANDED_OVER',
+            ),
+            claimant=self.claimant, status='COMPLETED',
+        )
+        Handover.objects.create(claim=completed_claim, officer=self.officer, completed_at=timezone.now())
+
+        # Near-disposal: custody started 25 days ago on a 30-day category (5 days left).
+        near_disposal_item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found charger', category=self.category,
+            event_time=timezone.now(), reporter=self.finder, status='IN_CUSTODY',
+        )
+        record = CustodyRecord.objects.create(item=near_disposal_item, to_holder='Security custody')
+        CustodyRecord.objects.filter(pk=record.pk).update(created_at=timezone.now() - timezone.timedelta(days=25))
+
+        response = self.client.get(reverse('custody:security_dashboard'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['in_custody_count'], 3)  # in_custody, pending_item (CLAIM_PENDING), near_disposal_item
+        self.assertEqual(response.context['pending_claims_count'], 1)
+        self.assertEqual(response.context['locked_claims_count'], 1)
+        self.assertEqual(response.context['handovers_today_count'], 1)
+        self.assertEqual(response.context['near_disposal_count'], 1)
+
+    def test_non_security_gets_403(self):
+        self.client.logout()
+        student = User.objects.create_user('student5@lpu.in', password='pw12345')
+        self.client.login(email='student5@lpu.in', password='pw12345')
+        response = self.client.get(reverse('custody:security_dashboard'))
+        self.assertEqual(response.status_code, 403)

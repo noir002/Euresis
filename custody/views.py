@@ -21,6 +21,38 @@ from .forms import CustodyLogForm, DisposalForm, HandoverCompleteForm, IntakeSea
 from .models import CustodyRecord, DisposalRecord, Handover
 from .services import can_resend_otp, send_otp, verify_otp
 
+REVIEWABLE_Q = Q(status='PASSED') | Q(status='SUBMITTED', verify_in_person=True)
+
+
+@login_required
+@security_required
+def security_dashboard(request):
+    in_custody_count = Item.objects.filter(kind=Item.KIND_FOUND, status__in=['IN_CUSTODY', 'CLAIM_PENDING']).count()
+    pending_claims_count = Claim.objects.filter(REVIEWABLE_Q).count()
+    locked_claims_count = Claim.objects.filter(status='LOCKED').count()
+    handovers_today_count = Handover.objects.filter(completed_at__date=timezone.localdate()).count()
+
+    now = timezone.now()
+    near_disposal_count = 0
+    candidates = (
+        Item.objects.filter(kind=Item.KIND_FOUND, category__isnull=False)
+        .exclude(status__in=['HANDED_OVER', 'DISPOSAL_LIST', 'DISPOSED'])
+        .exclude(claims__status__in=Item.ACTIVE_CLAIM_STATUSES)
+        .select_related('category').distinct()
+    )
+    for item in candidates:
+        days_left = item.category.retention_days - (now - item.custody_since()).days
+        if 0 < days_left <= settings.DISPOSAL_WARNING_WINDOW_DAYS:
+            near_disposal_count += 1
+
+    return render(request, 'custody/security_dashboard.html', {
+        'in_custody_count': in_custody_count,
+        'pending_claims_count': pending_claims_count,
+        'locked_claims_count': locked_claims_count,
+        'handovers_today_count': handovers_today_count,
+        'near_disposal_count': near_disposal_count,
+    })
+
 
 @login_required
 @security_required
@@ -152,9 +184,6 @@ def match_review(request):
         'matches': matches,
         'threshold_pct': round(settings.MATCH_THRESHOLD * 100),
     })
-
-
-REVIEWABLE_Q = Q(status='PASSED') | Q(status='SUBMITTED', verify_in_person=True)
 
 
 @login_required

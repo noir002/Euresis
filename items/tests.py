@@ -239,3 +239,23 @@ class AgeItemsCommandTest(TestCase):
 
         call_command('age_items', stdout=io.StringIO())  # running it again the same day must not re-warn
         self.assertEqual(self.finder.notifications.count(), 1)
+
+
+class DashboardMatchCountTest(TestCase):
+    """Phase 7: the student dashboard shows how many live match suggestions each lost report has."""
+
+    def test_dismissed_matches_are_not_counted(self):
+        from matching.models import MatchSuggestion
+
+        owner = User.objects.create_user('owner4@lpu.in', password='pw12345')
+        finder = User.objects.create_user('finder6@lpu.in', password='pw12345')
+        lost_item = Item.objects.create(kind=Item.KIND_LOST, title='Lost phone', event_time=timezone.now(), reporter=owner)
+        found_a = Item.objects.create(kind=Item.KIND_FOUND, title='Found phone A', event_time=timezone.now(), reporter=finder)
+        found_b = Item.objects.create(kind=Item.KIND_FOUND, title='Found phone B', event_time=timezone.now(), reporter=finder)
+        MatchSuggestion.objects.create(lost_item=lost_item, found_item=found_a, score=0.8)
+        MatchSuggestion.objects.create(lost_item=lost_item, found_item=found_b, score=0.7, dismissed=True)
+
+        self.client.login(email='owner4@lpu.in', password='pw12345')
+        response = self.client.get(reverse('dashboard'))
+        dashboard_item = response.context['my_lost'].get(pk=lost_item.pk)
+        self.assertEqual(dashboard_item.match_count, 1)

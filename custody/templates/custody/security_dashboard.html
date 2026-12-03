@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Security Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-1">Security · Dashboard</h1>
+<p class="text-sm text-slate-500 mb-4">A quick overview of what needs attention right now.</p>
+
+{% include "partials/_security_nav.html" with active="dashboard" %}
+
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+  <a href="{% url 'custody:custody_inventory' %}" class="neo p-4 text-center hover:opacity-90">
+    <p class="text-2xl font-bold text-slate-800">{{ in_custody_count }}</p>
+    <p class="text-xs text-slate-500">Items in custody</p>
+  </a>
+  <a href="{% url 'custody:claims_review' %}" class="neo p-4 text-center hover:opacity-90">
+    <p class="text-2xl font-bold text-blue-700">{{ pending_claims_count }}</p>
+    <p class="text-xs text-slate-500">Pending claims</p>
+  </a>
+  <a href="{% url 'custody:claims_review' %}" class="neo p-4 text-center hover:opacity-90">
+    <p class="text-2xl font-bold text-red-600">{{ locked_claims_count }}</p>
+    <p class="text-xs text-slate-500">Locked claims</p>
+  </a>
+  <a href="{% url 'custody:handover_list' %}" class="neo p-4 text-center hover:opacity-90">
+    <p class="text-2xl font-bold text-emerald-700">{{ handovers_today_count }}</p>
+    <p class="text-xs text-slate-500">Handovers today</p>
+  </a>
+  <a href="{% url 'custody:custody_inventory' %}" class="neo p-4 text-center hover:opacity-90">
+    <p class="text-2xl font-bold text-amber-600">{{ near_disposal_count }}</p>
+    <p class="text-xs text-slate-500">Near disposal</p>
+  </a>
+</div>
+{% endblock %}

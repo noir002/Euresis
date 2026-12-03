@@ -5,6 +5,7 @@ from . import views
 app_name = 'custody'
 
 urlpatterns = [
+    path('', views.security_dashboard, name='security_dashboard'),
     path('custody/', views.custody_list, name='custody_list'),
     path('custody/create/', views.intake_create, name='intake_create'),
     path('custody/<int:item_pk>/log/', views.custody_log, name='custody_log'),

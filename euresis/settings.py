@@ -149,6 +149,10 @@ MATCH_WEIGHTS = {
 }
 MATCH_THRESHOLD = 0.5
 
+# How many days before a found item's retention deadline age_items (and the security
+# dashboard's "near disposal" count) start treating it as nearing disposal.
+DISPOSAL_WARNING_WINDOW_DAYS = 7
+
 # Production-only hardening (Phase 8.3); harmless no-ops while DEBUG=True.
 if not DEBUG:
     SECURE_SSL_REDIRECT = env.bool('SECURE_SSL_REDIRECT', default=True)

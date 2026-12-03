@@ -1,16 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Reports{% endblock %}
 {% block content %}
-<div class="flex justify-between items-center mb-6 flex-wrap gap-2">
-  <h1 class="text-2xl font-bold text-slate-800">Administrator reports</h1>
+<div class="flex justify-between items-center mb-4 flex-wrap gap-2">
+  <h1 class="text-2xl font-bold text-slate-800">{% if is_admin %}Administrator reports{% else %}Security reports{% endif %}</h1>
+  {% if is_admin %}
   <div class="flex gap-2">
     <form method="post" action="{% url 'reports:run_ageing' %}" onsubmit="return confirm('Run the ageing job now? This will warn owners and move expired items to the disposal list.');">
       {% csrf_token %}
       <button type="submit" class="neo-btn px-4 py-2 text-sm">Run ageing now</button>
     </form>
-    <a href="{% url 'reports:admin_reports_csv' %}" class="neo-btn px-4 py-2 text-sm">Download CSV</a>
+    <a href="{% url 'reports:admin_reports_csv' %}?start={{ start }}&end={{ end }}" class="neo-btn px-4 py-2 text-sm">Download CSV</a>
   </div>
+  {% endif %}
 </div>
+
+<form method="get" class="neo-inset p-3 mb-6 flex flex-wrap items-end gap-3 text-sm">
+  <div>
+    <label class="block text-xs text-slate-500 mb-1">From</label>
+    <input type="date" name="start" value="{{ start }}">
+  </div>
+  <div>
+    <label class="block text-xs text-slate-500 mb-1">To</label>
+    <input type="date" name="end" value="{{ end }}">
+  </div>
+  <button type="submit" class="neo-btn px-4 py-2">Apply</button>
+  {% if start or end %}<a href="{% url 'reports:admin_reports' %}" class="text-indigo-700 underline">Clear</a>{% endif %}
+</form>
 
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
   <div class="neo p-4 text-center">
@@ -18,34 +33,51 @@
     <p class="text-xs text-slate-500">Return rate</p>
   </div>
   <div class="neo p-4 text-center">
-    <p class="text-2xl font-bold text-slate-800">{{ metrics.avg_days }}</p>
-    <p class="text-xs text-slate-500">Avg days to return</p>
+    <p class="text-2xl font-bold text-slate-800">{{ metrics.avg_days }} / {{ metrics.median_days }}</p>
+    <p class="text-xs text-slate-500">Avg / median days to return</p>
   </div>
   <div class="neo p-4 text-center">
     <p class="text-2xl font-bold text-slate-800">{{ metrics.handed_over }}/{{ metrics.found_total }}</p>
     <p class="text-xs text-slate-500">Handed over / total found</p>
   </div>
+  {% if is_admin %}
   <div class="neo p-4 text-center">
-    <p class="text-2xl font-bold text-red-600">{{ metrics.failed_verifications }}</p>
-    <p class="text-xs text-slate-500">Failed verifications</p>
+    <p class="text-2xl font-bold text-red-600">{{ metrics.verification_failure_rate }}%</p>
+    <p class="text-xs text-slate-500">Verification failure rate ({{ metrics.failed_verifications }}/{{ metrics.total_verifications }})</p>
   </div>
+  {% endif %}
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
   <div class="neo p-4">
-    <h2 class="font-semibold mb-2">Found items by category</h2>
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="font-semibold">Found items by category</h2>
+      {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=category&start={{ start }}&end={{ end }}" class="text-indigo-700 underline text-xs">CSV</a>{% endif %}
+    </div>
     <canvas id="categoryChart" height="220"></canvas>
   </div>
   <div class="neo p-4">
-    <h2 class="font-semibold mb-2">Found items by location</h2>
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="font-semibold">Loss hotspots by location</h2>
+      {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=location&start={{ start }}&end={{ end }}" class="text-indigo-700 underline text-xs">CSV</a>{% endif %}
+    </div>
     <canvas id="locationChart" height="220"></canvas>
   </div>
+</div>
+
+<div class="neo p-4">
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="font-semibold">Reports per day</h2>
+    {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=daily&start={{ start }}&end={{ end }}" class="text-indigo-700 underline text-xs">CSV</a>{% endif %}
+  </div>
+  <canvas id="dailyChart" height="100"></canvas>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <script>
 const byCategory = JSON.parse('{{ metrics.by_category_json|escapejs }}');
 const byLocation = JSON.parse('{{ metrics.by_location_json|escapejs }}');
+const perDay = JSON.parse('{{ metrics.reports_per_day_json|escapejs }}');
 
 new Chart(document.getElementById('categoryChart'), {
   type: 'bar',
@@ -61,6 +93,15 @@ new Chart(document.getElementById('locationChart'), {
   data: {
     labels: byLocation.map(r => r.location__name),
     datasets: [{ label: 'Found items', data: byLocation.map(r => r.count), backgroundColor: '#14b8a6' }]
+  },
+  options: { plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('dailyChart'), {
+  type: 'line',
+  data: {
+    labels: perDay.map(r => r.day),
+    datasets: [{ label: 'Reports', data: perDay.map(r => r.count), borderColor: '#f15a24', backgroundColor: 'rgba(241,90,36,0.15)', fill: true, tension: 0.25 }]
   },
   options: { plugins: { legend: { display: false } } }
 });

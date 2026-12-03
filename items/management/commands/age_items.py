@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db.models import Q
 from django.utils import timezone
@@ -8,7 +9,7 @@ from matching.models import MatchSuggestion
 from notifications.services import notify
 
 STALE_LOST_DAYS = 60
-WARNING_WINDOW_DAYS = 7
+WARNING_WINDOW_DAYS = settings.DISPOSAL_WARNING_WINDOW_DAYS
 
 
 class Command(BaseCommand):
