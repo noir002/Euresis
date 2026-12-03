@@ -10,7 +10,7 @@ Usage: {% include "partials/_item_card.html" with item=item %}
       <div class="w-full h-44 flex items-center justify-center text-on-surface-variant text-sm">No photo</div>
     {% endif %}
     {% if item.location_name %}
-      <span class="absolute top-3 left-3 bg-[#EEF1F5]/90 backdrop-blur-md text-on-surface font-label-sm text-label-sm px-space-sm py-space-xs rounded-full shadow-sm">
+      <span class="absolute top-3 left-3 bg-surface/90 backdrop-blur-md text-on-surface font-label-sm text-label-sm px-space-sm py-space-xs rounded-full shadow-sm">
         {{ item.location_name }}
       </span>
     {% endif %}
