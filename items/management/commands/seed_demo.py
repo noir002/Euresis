@@ -1,8 +1,11 @@
 import io
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from django.conf import settings
 from django.contrib.auth.models import Group
+from django.core.files import File
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -14,6 +17,7 @@ from custody.models import CustodyRecord, Handover
 from claims.models import Claim
 from matching.services import run_matching_for
 from items.models import Item, ItemPhoto, PrivateDetail
+from items.services import process_photo
 
 DEMO_PASSWORD = 'Demo@1234'
 DEMO_EMAILS = ['student1@lpu.in', 'student2@lpu.in', 'staff1@lpu.in', 'security@lpu.in', 'admin@lpu.in']
@@ -41,6 +45,15 @@ def _placeholder_photo(label, color):
     image.save(buffer, format='JPEG', quality=85)
     slug = label.lower().replace(' ', '-').replace('/', '-')
     return ContentFile(buffer.getvalue(), name=f'{slug}.jpg')
+
+
+def _static_photo(filename):
+    """Loads a real demo photo from static/images/ (the same stock images the landing
+    page's own mosaic uses) and runs it through the normal upload pipeline, so a seeded
+    item looks exactly like one a real user photographed and submitted."""
+    path = Path(settings.BASE_DIR) / 'static' / 'images' / filename
+    with open(path, 'rb') as f:
+        return process_photo(File(f, name=filename))
 
 
 class Command(BaseCommand):
@@ -169,7 +182,8 @@ class Command(BaseCommand):
                 reporter=reporter,
             )
 
-        def found(title, description, colour, brand, category, location, days_ago, reporter, qa_pairs, photo_label=None, photo_color='slategray'):
+        def found(title, description, colour, brand, category, location, days_ago, reporter, qa_pairs,
+                  photo_label=None, photo_color='slategray', static_photo=None):
             item = Item.objects.create(
                 kind=Item.KIND_FOUND, title=title, description=description, colour=colour, brand=brand,
                 category=category, location=location, event_time=now - timezone.timedelta(days=days_ago),
@@ -177,7 +191,9 @@ class Command(BaseCommand):
             )
             for label, answer in qa_pairs:
                 PrivateDetail.objects.create(item=item, question_label=label, answer_encrypted=encrypt_answer(answer))
-            if photo_label:
+            if static_photo:
+                ItemPhoto.objects.create(item=item, image=_static_photo(static_photo))
+            elif photo_label:
                 ItemPhoto.objects.create(item=item, image=_placeholder_photo(photo_label, photo_color))
             return item
 
@@ -208,12 +224,12 @@ class Command(BaseCommand):
                     'Black', 'Dell', cats['laptop'], locs['library'], 4, users['staff1'], [
                         ('What sticker is on the laptop lid?', 'Linux penguin sticker'),
                         ('Is the charger with it?', 'No charger just the laptop'),
-                    ], photo_label='EUR Laptop', photo_color='#334155')
+                    ], static_photo='item-macbook.jpg')
         f2 = found('Blue bottle found at sports complex', 'Found near the basketball court.',
                     'Blue', 'Hydro Flask', cats['bottles'], locs['sports_complex'], 2, users['security'], [
                         ("What's on the bottle cap?", 'Nothing, plain cap'),
                         ('Any stickers on the bottle?', 'A small flower sticker'),
-                    ], photo_label='EUR Bottle', photo_color='#2563eb')
+                    ], static_photo='item-bottle.jpg')
         f3 = found('White phone found near Block 32', 'Found on the ground near the hostel entrance.',
                     'White', 'Apple', cats['phone'], locs['block32'], 5, users['student2'], [
                         ("What color is the phone case?", 'Clear case'),
@@ -223,7 +239,7 @@ class Command(BaseCommand):
                     '', '', cats['id_card'], locs['main_gate'], 3, users['staff1'], [
                         ('What name is printed on the ID?', 'Student One'),
                         ("What does the ID number start with?", 'Starts with 12'),
-                    ], photo_label='EUR ID Card', photo_color='#0f766e')
+                    ], static_photo='item-id-card.jpg')
         f5 = found('Set of keys found at boys hostel', 'Found near the hostel entrance gate.',
                     'Silver', '', cats['keys'], locs['boys_hostel_1'], 1, users['security'], [
                         ('How many keys are on the ring?', 'Three keys and a fob'),
@@ -234,26 +250,26 @@ class Command(BaseCommand):
                         ('What color is the jacket lining?', 'Checked red lining'),
                         ('Any logo on the jacket?', 'No logo'),
                     ])
-        f7 = found('Umbrella found at Uni Mall', 'Left behind near the food court seating.',
-                    'Black', '', cats['others'], locs['uni_mall'], 1, users['student1'], [
-                        ('What color is the umbrella strap?', 'Red strap'),
-                        ('Any brand name on it?', 'No visible brand'),
-                    ])
+        f7 = found('Black backpack found at Uni Mall', 'Left behind near the food court seating.',
+                    'Black', 'The North Face', cats['bags'], locs['uni_mall'], 1, users['student1'], [
+                        ('What color is the zip pull on the main pocket?', 'Black'),
+                        ('Any logo visible on the front pocket?', 'The North Face logo'),
+                    ], static_photo='item-backpack.jpg')
         f8 = found('Charger found at Block 38', 'Found plugged into a common room socket.',
                     'White', 'Apple', cats['charger'], locs['block38'], 1, users['staff1'], [
                         ('What type of connector does it have?', 'USB-C'),
                         ('Any tape or marking on the cable?', 'Blue tape near the plug'),
                     ])
-        f9 = found('Notebook found in the library', 'Found tucked in a reading hall shelf.',
-                    'Brown', '', cats['books'], locs['library'], 2, users['security'], [
-                        ('What subject is written on the cover?', 'Chemistry'),
-                        ('Anything written inside the first page?', 'A name and roll number'),
-                    ])
+        f9 = found('Scientific calculator found in the library', 'Found tucked in a reading hall shelf.',
+                    'Black', 'Casio', cats['books'], locs['library'], 2, users['security'], [
+                        ('What brand is the calculator?', 'Casio'),
+                        ('Anything written on the back?', 'A name and roll number in marker'),
+                    ], static_photo='item-calculator.jpg')
         f10 = found('Earbuds case found at Block 36', 'Found on a bench outside the common room.',
-                     'Black', '', cats['earbuds'], locs['block36'], 1, users['student1'], [
-                         ('What color is the charging case?', 'Matte black'),
+                     'White', 'Apple', cats['earbuds'], locs['block36'], 1, users['student1'], [
+                         ('What color is the charging case?', 'White'),
                          ('Any stickers on the case?', 'A small star sticker'),
-                     ])
+                     ], static_photo='item-airpods.jpg')
 
         for item in Item.objects.filter(kind=Item.KIND_LOST):
             run_matching_for(item)
