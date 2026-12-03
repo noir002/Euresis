@@ -15,12 +15,12 @@
           <div class="mt-1"><span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span></div>
         </div>
         <div class="flex flex-col gap-1 items-end text-sm">
-          <a href="{% url 'item_matches' item.item_code %}" class="text-indigo-700 underline">Matches</a>
-          {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-indigo-700 underline">Edit</a>{% endif %}
+          <a href="{% url 'item_matches' item.item_code %}" class="text-[#F15A24] underline">Matches</a>
+          {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-[#F15A24] underline">Edit</a>{% endif %}
         </div>
       </div>
     {% empty %}
-      <p class="text-sm text-slate-500">No lost reports yet — <a href="{% url 'report_lost' %}" class="text-indigo-700 underline">report one</a>.</p>
+      <p class="text-sm text-slate-500">No lost reports yet — <a href="{% url 'report_lost' %}" class="text-[#F15A24] underline">report one</a>.</p>
     {% endfor %}
   </div>
 
@@ -33,10 +33,10 @@
           <span class="text-xs text-slate-400">{{ item.item_code }}</span>
           <div class="mt-1"><span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span></div>
         </div>
-        {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-indigo-700 underline text-sm">Edit</a>{% endif %}
+        {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-[#F15A24] underline text-sm">Edit</a>{% endif %}
       </div>
     {% empty %}
-      <p class="text-sm text-slate-500">No found reports yet — <a href="{% url 'report_found' %}" class="text-indigo-700 underline">report one</a>.</p>
+      <p class="text-sm text-slate-500">No found reports yet — <a href="{% url 'report_found' %}" class="text-[#F15A24] underline">report one</a>.</p>
     {% endfor %}
   </div>
 </div>

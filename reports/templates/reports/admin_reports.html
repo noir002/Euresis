@@ -24,7 +24,7 @@
     <input type="date" name="end" value="{{ end }}">
   </div>
   <button type="submit" class="neo-btn px-4 py-2">Apply</button>
-  {% if start or end %}<a href="{% url 'reports:admin_reports' %}" class="text-indigo-700 underline">Clear</a>{% endif %}
+  {% if start or end %}<a href="{% url 'reports:admin_reports' %}" class="text-[#F15A24] underline">Clear</a>{% endif %}
 </form>
 
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
@@ -52,14 +52,14 @@
   <div class="neo p-4">
     <div class="flex items-center justify-between mb-2">
       <h2 class="font-semibold">Found items by category</h2>
-      {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=category&start={{ start }}&end={{ end }}" class="text-indigo-700 underline text-xs">CSV</a>{% endif %}
+      {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=category&start={{ start }}&end={{ end }}" class="text-[#F15A24] underline text-xs">CSV</a>{% endif %}
     </div>
     <canvas id="categoryChart" height="220"></canvas>
   </div>
   <div class="neo p-4">
     <div class="flex items-center justify-between mb-2">
       <h2 class="font-semibold">Loss hotspots by location</h2>
-      {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=location&start={{ start }}&end={{ end }}" class="text-indigo-700 underline text-xs">CSV</a>{% endif %}
+      {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=location&start={{ start }}&end={{ end }}" class="text-[#F15A24] underline text-xs">CSV</a>{% endif %}
     </div>
     <canvas id="locationChart" height="220"></canvas>
   </div>
@@ -68,7 +68,7 @@
 <div class="neo p-4">
   <div class="flex items-center justify-between mb-2">
     <h2 class="font-semibold">Reports per day</h2>
-    {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=daily&start={{ start }}&end={{ end }}" class="text-indigo-700 underline text-xs">CSV</a>{% endif %}
+    {% if is_admin %}<a href="{% url 'reports:admin_reports_csv' %}?table=daily&start={{ start }}&end={{ end }}" class="text-[#F15A24] underline text-xs">CSV</a>{% endif %}
   </div>
   <canvas id="dailyChart" height="100"></canvas>
 </div>

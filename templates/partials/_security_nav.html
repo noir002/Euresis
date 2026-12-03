@@ -3,12 +3,12 @@ Usage: {% include "partials/_security_nav.html" with active="custody" %}
 `active` is one of: dashboard, custody, inventory, claims, matches, handover, disposal
 {% endcomment %}
 <div class="flex gap-2 mb-6 flex-wrap">
-  <a href="{% url 'custody:security_dashboard' %}" class="neo-btn px-3 py-1.5 {% if active == 'dashboard' %}text-indigo-700{% endif %}">Dashboard</a>
-  <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'custody' %}text-indigo-700{% endif %}">Intake</a>
-  <a href="{% url 'custody:custody_inventory' %}" class="neo-btn px-3 py-1.5 {% if active == 'inventory' %}text-indigo-700{% endif %}">Inventory</a>
-  <a href="{% url 'custody:claims_review' %}" class="neo-btn px-3 py-1.5 {% if active == 'claims' %}text-indigo-700{% endif %}">Claims review</a>
-  <a href="{% url 'custody:match_review' %}" class="neo-btn px-3 py-1.5 {% if active == 'matches' %}text-indigo-700{% endif %}">Match review</a>
-  <a href="{% url 'custody:handover_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'handover' %}text-indigo-700{% endif %}">Handover</a>
-  <a href="{% url 'custody:disposal_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'disposal' %}text-indigo-700{% endif %}">Disposal</a>
-  <a href="{% url 'reports:admin_reports' %}" class="neo-btn px-3 py-1.5 {% if active == 'reports' %}text-indigo-700{% endif %}">Reports</a>
+  <a href="{% url 'custody:security_dashboard' %}" class="neo-btn px-3 py-1.5 {% if active == 'dashboard' %}text-[#F15A24]{% endif %}">Dashboard</a>
+  <a href="{% url 'custody:custody_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'custody' %}text-[#F15A24]{% endif %}">Intake</a>
+  <a href="{% url 'custody:custody_inventory' %}" class="neo-btn px-3 py-1.5 {% if active == 'inventory' %}text-[#F15A24]{% endif %}">Inventory</a>
+  <a href="{% url 'custody:claims_review' %}" class="neo-btn px-3 py-1.5 {% if active == 'claims' %}text-[#F15A24]{% endif %}">Claims review</a>
+  <a href="{% url 'custody:match_review' %}" class="neo-btn px-3 py-1.5 {% if active == 'matches' %}text-[#F15A24]{% endif %}">Match review</a>
+  <a href="{% url 'custody:handover_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'handover' %}text-[#F15A24]{% endif %}">Handover</a>
+  <a href="{% url 'custody:disposal_list' %}" class="neo-btn px-3 py-1.5 {% if active == 'disposal' %}text-[#F15A24]{% endif %}">Disposal</a>
+  <a href="{% url 'reports:admin_reports' %}" class="neo-btn px-3 py-1.5 {% if active == 'reports' %}text-[#F15A24]{% endif %}">Reports</a>
 </div>

@@ -11,7 +11,7 @@
     <span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span>
   </div>
   {% if is_security %}
-    <p class="text-xs text-indigo-700 font-medium mb-3">Viewing as Security — hidden details are shown below.</p>
+    <p class="text-xs text-[#F15A24] font-medium mb-3">Viewing as Security — hidden details are shown below.</p>
   {% elif is_owner %}
     <p class="text-xs text-slate-400 mb-3">This is your report.</p>
   {% endif %}
@@ -42,7 +42,7 @@
 
   {% if private_details %}
     <div class="neo-inset p-3 mb-4">
-      <p class="text-sm font-semibold mb-2 text-indigo-700">Hidden verification details</p>
+      <p class="text-sm font-semibold mb-2 text-[#F15A24]">Hidden verification details</p>
       {% for detail, answer in private_details %}
         <p class="text-sm mb-1"><span class="text-slate-500">{{ detail.question_label }}:</span> <span class="font-medium">{{ answer }}</span></p>
       {% endfor %}
@@ -51,7 +51,7 @@
 
   {% if custody_history %}
     <div class="neo-inset p-3 mb-4">
-      <p class="text-sm font-semibold mb-2 text-indigo-700">Custody history</p>
+      <p class="text-sm font-semibold mb-2 text-[#F15A24]">Custody history</p>
       <ol class="space-y-2">
         {% for record in custody_history %}
           <li class="text-sm">

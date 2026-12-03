@@ -2,27 +2,41 @@
 Usage: {% include "partials/_item_card.html" with item=item %}
 `item` is a items.public.PublicItemView — safe fields only, never a raw Item/PrivateDetail.
 {% endcomment %}
-<div class="neo p-4 flex flex-col gap-2">
-  <a href="{% url 'item_detail' item.item_code %}">
+<article class="neo rounded-2xl overflow-hidden flex flex-col group transition-shadow duration-300">
+  <a href="{% url 'item_detail' item.item_code %}" class="relative h-44 block bg-surface-container-low overflow-hidden">
     {% if item.photo_url %}
-      <img src="{{ item.photo_url }}" class="rounded-xl h-40 w-full object-cover" alt="{{ item.title }}">
+      <img src="{{ item.photo_url }}" class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ item.title }}">
     {% else %}
-      <div class="rounded-xl h-40 w-full bg-slate-200 flex items-center justify-center text-slate-400 text-sm">No photo</div>
+      <div class="w-full h-44 flex items-center justify-center text-on-surface-variant text-sm">No photo</div>
+    {% endif %}
+    {% if item.location_name %}
+      <span class="absolute top-3 left-3 bg-[#EEF1F5]/90 backdrop-blur-md text-on-surface font-label-sm text-label-sm px-space-sm py-space-xs rounded-full shadow-sm">
+        {{ item.location_name }}
+      </span>
     {% endif %}
   </a>
-  <div class="flex justify-between items-start">
-    <h2 class="font-semibold text-slate-800">
-      <a href="{% url 'item_detail' item.item_code %}" class="hover:underline">{{ item.title }}</a>
-    </h2>
-    {% include "partials/_status_badge.html" with status=item.status display=item.status_display %}
+  <div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+    <div class="space-y-space-xs">
+      <div class="flex items-center justify-between gap-space-xs">
+        {% include "partials/_status_badge.html" with status=item.status display=item.status_display %}
+        <span class="font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap">{{ item.date|timesince }} ago</span>
+      </div>
+      <h3 class="font-headline-sm text-headline-sm text-on-surface line-clamp-2 pt-space-xs">
+        <a href="{% url 'item_detail' item.item_code %}" class="hover:underline">{{ item.title }}</a>
+        <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">{{ item.item_code }}</span>
+      </h3>
+      <p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-space-xs">
+        <span class="material-symbols-outlined text-[16px] text-[#F15A24] shrink-0">location_on</span>
+        <span class="truncate">{{ item.category_name|default:"Uncategorised" }}{% if item.location_name %} · {{ item.location_name }}{% endif %}</span>
+      </p>
+    </div>
+    {% if user.is_authenticated %}
+      <a href="{% url 'claim_item' item.item_code %}" class="btn-primary w-full rounded-xl py-space-sm px-space-md font-label-lg text-label-lg flex items-center justify-center gap-space-xs shadow-[4px_4px_10px_rgba(163,177,198,0.45),-4px_-4px_10px_rgba(255,255,255,0.85)] transition-colors">
+        <span>Claim Item</span>
+        <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+      </a>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="neo-btn w-full text-center py-space-sm px-space-md font-label-lg text-label-lg">Login to claim</a>
+    {% endif %}
   </div>
-  <p class="text-xs text-slate-400">{{ item.item_code }}</p>
-  <p class="text-sm text-slate-500">{{ item.category_name|default:"Uncategorised" }}
-    {% if item.location_name %} · {{ item.location_name }}{% endif %}
-    · {{ item.date|date:"d M Y" }}</p>
-  {% if user.is_authenticated %}
-    <a href="{% url 'claim_item' item.item_code %}" class="neo-btn text-center py-1.5 text-sm font-medium mt-2">Claim this item</a>
-  {% else %}
-    <a href="{% url 'accounts:login' %}" class="neo-btn text-center py-1.5 text-sm font-medium mt-2">Login to claim</a>
-  {% endif %}
-</div>
+</article>

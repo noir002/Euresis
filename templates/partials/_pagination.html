@@ -1,14 +1,27 @@
 {% comment %}
 Usage: {% include "partials/_pagination.html" with page_obj=page_obj %}
 {% endcomment %}
-{% if page_obj.has_other_pages %}
-<div class="flex gap-2 mt-6 justify-center items-center font-label-sm text-label-sm">
-  {% if page_obj.has_previous %}
-    <a class="neo-btn px-3 py-1.5" href="?page={{ page_obj.previous_page_number }}">Prev</a>
-  {% endif %}
-  <span class="px-3 py-1.5 text-on-surface-variant">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-  {% if page_obj.has_next %}
-    <a class="neo-btn px-3 py-1.5" href="?page={{ page_obj.next_page_number }}">Next</a>
+{% if page_obj.paginator.count %}
+<div class="neo rounded-2xl px-space-lg py-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md mt-space-lg">
+  <p class="font-body-sm text-body-sm text-on-surface-variant">
+    Showing <span class="font-label-md text-label-md text-on-surface">{{ page_obj.start_index }}&ndash;{{ page_obj.end_index }}</span>
+    of <span class="font-label-md text-label-md text-on-surface">{{ page_obj.paginator.count }}</span> items
+  </p>
+  {% if page_obj.has_other_pages %}
+  <div class="flex items-center gap-space-sm">
+    {% if page_obj.has_previous %}
+      <a class="neo-btn w-9 h-9 rounded-lg flex items-center justify-center" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous page">
+        <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+      </a>
+    {% endif %}
+    <span class="btn-primary w-9 h-9 rounded-lg flex items-center justify-center font-label-md text-label-md">{{ page_obj.number }}</span>
+    <span class="font-label-sm text-label-sm text-on-surface-variant">of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="neo-btn w-9 h-9 rounded-lg flex items-center justify-center" href="?page={{ page_obj.next_page_number }}" aria-label="Next page">
+        <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+      </a>
+    {% endif %}
+  </div>
   {% endif %}
 </div>
 {% endif %}

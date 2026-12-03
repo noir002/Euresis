@@ -15,7 +15,7 @@
 <div class="neo p-4 mb-6">
   <div class="flex items-center justify-between mb-2">
     <h2 class="font-semibold">Notifications</h2>
-    <a href="{% url 'notifications:notification_list' %}" class="text-indigo-700 underline text-sm">View all</a>
+    <a href="{% url 'notifications:notification_list' %}" class="text-[#F15A24] underline text-sm">View all</a>
   </div>
   <ul class="space-y-1 text-sm">
     {% for n in notifications %}
@@ -43,7 +43,7 @@
         </a>
       </div>
     {% empty %}
-      <p class="text-sm text-slate-500">No lost reports yet — <a href="{% url 'report_lost' %}" class="text-indigo-700 underline">report one</a>.</p>
+      <p class="text-sm text-slate-500">No lost reports yet — <a href="{% url 'report_lost' %}" class="text-[#F15A24] underline">report one</a>.</p>
     {% endfor %}
   </div>
 
@@ -56,14 +56,14 @@
         <div><span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span></div>
       </div>
     {% empty %}
-      <p class="text-sm text-slate-500">No found reports yet — <a href="{% url 'report_found' %}" class="text-indigo-700 underline">report one</a>.</p>
+      <p class="text-sm text-slate-500">No found reports yet — <a href="{% url 'report_found' %}" class="text-[#F15A24] underline">report one</a>.</p>
     {% endfor %}
   </div>
 
   <div class="neo p-4 md:col-span-2">
     <div class="flex items-center justify-between mb-3">
       <h2 class="font-semibold">My claims</h2>
-      <a href="{% url 'my_claims' %}" class="text-indigo-700 underline text-sm">View all</a>
+      <a href="{% url 'my_claims' %}" class="text-[#F15A24] underline text-sm">View all</a>
     </div>
     {% for claim in my_claims %}
       <div class="neo-inset p-3 mb-2 flex justify-between items-center">
@@ -71,7 +71,7 @@
         <span class="badge {{ claim.status|status_badge }}">{{ claim.get_status_display }}</span>
       </div>
     {% empty %}
-      <p class="text-sm text-slate-500">No claims yet — <a href="{% url 'public_board' %}" class="text-indigo-700 underline">browse found items</a>.</p>
+      <p class="text-sm text-slate-500">No claims yet — <a href="{% url 'public_board' %}" class="text-[#F15A24] underline">browse found items</a>.</p>
     {% endfor %}
   </div>
 </div>

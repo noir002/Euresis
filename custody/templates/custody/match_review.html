@@ -17,7 +17,7 @@
           · location {{ m.breakdown.location|default:"—" }} · time {{ m.breakdown.time|default:"—" }}
         </p>
       </div>
-      <span class="badge bg-indigo-200 text-indigo-800">{% widthratio m.score 1 100 %}% match</span>
+      <span class="badge bg-[#F15A24]/10 text-[#F15A24]">{% widthratio m.score 1 100 %}% match</span>
     </div>
   {% empty %}
     <p class="text-slate-500">No match suggestions at or above the threshold right now.</p>

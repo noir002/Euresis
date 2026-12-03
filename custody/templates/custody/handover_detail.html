@@ -9,7 +9,7 @@
 
   <form method="post">
     {% csrf_token %}
-    <button type="submit" name="send_otp" value="1" class="neo-btn w-full py-2 font-semibold">Send OTP to claimant</button>
+    <button type="submit" name="send_otp" value="1" class="neo-btn btn-primary w-full py-2 font-semibold">Send OTP to claimant</button>
   </form>
   {% if handover.otp_expiry %}
     <p class="text-xs text-slate-400 text-center">
