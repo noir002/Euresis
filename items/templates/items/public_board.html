@@ -4,21 +4,36 @@
 <h1 class="text-2xl font-bold text-slate-800 mb-4">Found items</h1>
 
 <form method="get" class="neo p-4 mb-6 grid grid-cols-1 sm:grid-cols-4 gap-3">
-  <input type="text" name="q" placeholder="Search title/description" value="{{ query }}" class="sm:col-span-2">
-  <select name="category">
-    <option value="">All categories</option>
-    {% for c in categories %}
-      <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
-    {% endfor %}
-  </select>
-  <select name="location">
-    <option value="">All locations</option>
-    {% for l in locations %}
-      <option value="{{ l.id }}" {% if selected_location == l.id|stringformat:"s" %}selected{% endif %}>{{ l }}</option>
-    {% endfor %}
-  </select>
-  <input type="date" name="date_from" value="{{ date_from|default:'' }}" title="From date">
-  <input type="date" name="date_to" value="{{ date_to|default:'' }}" title="To date">
+  <div class="sm:col-span-2">
+    <label for="id_board_q" class="sr-only">Search title or description</label>
+    <input type="text" id="id_board_q" name="q" placeholder="Search title/description" value="{{ query }}">
+  </div>
+  <div>
+    <label for="id_board_category" class="sr-only">Category</label>
+    <select id="id_board_category" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="id_board_location" class="sr-only">Location</label>
+    <select id="id_board_location" name="location">
+      <option value="">All locations</option>
+      {% for l in locations %}
+        <option value="{{ l.id }}" {% if selected_location == l.id|stringformat:"s" %}selected{% endif %}>{{ l }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="id_board_date_from" class="sr-only">From date</label>
+    <input type="date" id="id_board_date_from" name="date_from" value="{{ date_from|default:'' }}" title="From date">
+  </div>
+  <div>
+    <label for="id_board_date_to" class="sr-only">To date</label>
+    <input type="date" id="id_board_date_to" name="date_to" value="{{ date_to|default:'' }}" title="To date">
+  </div>
   <button class="neo-btn px-4 py-2 sm:col-span-4 font-semibold" type="submit">Search</button>
 </form>
 

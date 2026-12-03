@@ -52,8 +52,11 @@ Visit http://127.0.0.1:8000/
 
 ## Management commands
 
-- `python manage.py seed_demo` — creates demo categories, locations, users, and 6 lost + 6 found
-  items (4 of which are clear matches).
+- `python manage.py seed_demo` — creates demo categories, locations, users, and 10 lost + 10 found
+  items (5 of which are clear matches, with generated placeholder photos, 2 claims mid-review,
+  1 completed handover, and 1 item nearing its retention deadline). Idempotent — pass `--reset` to
+  wipe the demo data (the five demo users, and the categories/locations they created) and reseed
+  from scratch.
 - `python manage.py rematch` — recomputes match suggestions between all open lost/found items.
 - `python manage.py age_items` — date-based maintenance, safe to run any time:
   - closes LOST reports that have sat OPEN/MATCHED for 60+ days;
@@ -86,7 +89,7 @@ minutes (rematch).
 feature to run `python manage.py age_items` and `python manage.py rematch` on the same schedule
 against the deployed app's environment.
 
-## Demo accounts (password: `demo1234`)
+## Demo accounts (password: `Demo@1234`)
 
 Login is by email, not username.
 
@@ -94,6 +97,7 @@ Login is by email, not username.
 |---------------------|------------------|--------------------------|
 | student1@lpu.in     | Student One      | Student/Staff            |
 | student2@lpu.in     | Student Two      | Student/Staff            |
+| staff1@lpu.in       | Staff One        | Student/Staff            |
 | security@lpu.in     | Security Officer | Security                 |
 | admin@lpu.in        | Admin User       | Administrator (superuser)|
 
@@ -125,3 +129,11 @@ in the read-only `ActivityLog` (`core.services.log_action()`), visible to Admini
   board, in dashboards, or to anyone other than security staff during the claim flow.
 - Role checks (Security / Administrator) are enforced server-side on every protected view, not just
   hidden in the UI.
+- Item and handover photos are never linked by their raw `/media/...` path — every template goes
+  through `items.views.serve_photo` / `custody.views.serve_handover_photo`, which re-checks the
+  viewer's permission on every request. A photo stops being servable the moment its item is handed
+  over or disposed, instead of staying reachable forever at whatever URL a page once rendered.
+- In production (`DEBUG=False`), run `python manage.py check --deploy` before going live, and set a
+  long random `SECRET_KEY` (see `.env.example`) — the production hardening settings (HSTS, secure
+  cookies, SSL redirect, etc.) are already wired up in `euresis/settings.py` and only activate when
+  `DEBUG=False`.

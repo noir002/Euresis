@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from catalog.models import Category, Location
@@ -101,7 +102,7 @@ def report_found(request):
     else:
         form = ItemForm()
     return render(request, 'items/report_form.html', {
-        'form': form, 'kind': 'FOUND', 'pair_range': range(1, PRIVATE_DETAIL_PAIRS + 1),
+        'form': form, 'kind': 'FOUND', 'pair_range': [str(n) for n in range(1, PRIVATE_DETAIL_PAIRS + 1)],
     })
 
 
@@ -141,7 +142,7 @@ def item_detail(request, item_code):
     if not (is_owner or is_security):
         # Strangers (including anonymous visitors) only ever get the safe projection, and
         # only for found items that are still publicly listed.
-        if item.kind != Item.KIND_FOUND or item.status in ('HANDED_OVER', 'DISPOSED'):
+        if not item.is_visible_to(user):
             raise PermissionDenied
         public_item = public_item_detail(item_code)
         if public_item is None:
@@ -217,3 +218,14 @@ def dismiss_match(request, item_code, match_pk):
         match.save(update_fields=['dismissed'])
         messages.success(request, 'Dismissed — we won\'t suggest that one again.')
     return redirect('item_matches', item_code=item.item_code)
+
+
+def serve_photo(request, pk):
+    """Streams an item photo only to someone who may currently see that item — the same
+    rule item_detail uses for the page. Templates must always link here, never to the raw
+    media URL, so a photo stops being servable the moment its item is handed over or
+    disposed, instead of staying fetchable forever at a guessable path."""
+    photo = get_object_or_404(ItemPhoto, pk=pk)
+    if not photo.item.is_visible_to(request.user):
+        raise Http404
+    return FileResponse(photo.image.open('rb'), content_type='image/jpeg')

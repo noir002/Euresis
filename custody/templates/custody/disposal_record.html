@@ -6,6 +6,7 @@
   <p class="text-sm text-slate-500 mb-4">{{ item.title }} — an administrator will still need to approve this.</p>
   <form method="post" class="space-y-3">
     {% csrf_token %}
+    {% include "partials/_non_field_errors.html" %}
     {% for field in form %}
       {% include "partials/_form_field.html" with field=field %}
     {% endfor %}

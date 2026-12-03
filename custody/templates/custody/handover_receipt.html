@@ -22,7 +22,7 @@
   {% if handover.proof_photo %}
     <div class="mt-4">
       <p class="text-slate-500 text-sm mb-1">Proof photo</p>
-      <img src="{{ handover.proof_photo.url }}" class="rounded-xl max-h-64 w-full object-cover" alt="Handover proof">
+      <img src="{% url 'custody:handover_photo' handover.pk %}" class="rounded-xl max-h-64 w-full object-cover" alt="Handover proof">
     </div>
   {% endif %}
 

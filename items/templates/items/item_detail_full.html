@@ -19,7 +19,7 @@
   {% if item.photos.all %}
     <div class="grid grid-cols-3 gap-2 mb-4">
       {% for photo in item.photos.all %}
-        <img src="{{ photo.image.url }}" class="rounded-xl h-32 w-full object-cover" alt="{{ item.title }}">
+        <img src="{% url 'item_photo' photo.pk %}" class="rounded-xl h-32 w-full object-cover" alt="{{ item.title }}">
       {% endfor %}
     </div>
   {% endif %}

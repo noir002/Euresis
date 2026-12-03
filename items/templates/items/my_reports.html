@@ -19,7 +19,9 @@
           {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-indigo-700 underline">Edit</a>{% endif %}
         </div>
       </div>
-    {% empty %}<p class="text-sm text-slate-500">No lost reports yet.</p>{% endfor %}
+    {% empty %}
+      <p class="text-sm text-slate-500">No lost reports yet — <a href="{% url 'report_lost' %}" class="text-indigo-700 underline">report one</a>.</p>
+    {% endfor %}
   </div>
 
   <div class="neo p-4">
@@ -33,7 +35,9 @@
         </div>
         {% if item|editable_by:user %}<a href="{% url 'item_edit' item.item_code %}" class="text-indigo-700 underline text-sm">Edit</a>{% endif %}
       </div>
-    {% empty %}<p class="text-sm text-slate-500">No found reports yet.</p>{% endfor %}
+    {% empty %}
+      <p class="text-sm text-slate-500">No found reports yet — <a href="{% url 'report_found' %}" class="text-indigo-700 underline">report one</a>.</p>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

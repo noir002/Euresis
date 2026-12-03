@@ -8,13 +8,19 @@
 {% include "partials/_security_nav.html" with active="inventory" %}
 
 <form method="get" class="neo p-4 mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-  <select name="category">
-    <option value="">All categories</option>
-    {% for c in categories %}
-      <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
-    {% endfor %}
-  </select>
-  <input type="text" name="shelf" placeholder="Shelf location contains..." value="{{ shelf }}">
+  <div>
+    <label for="id_inv_category" class="sr-only">Category</label>
+    <select id="id_inv_category" name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="id_inv_shelf" class="sr-only">Shelf location contains</label>
+    <input type="text" id="id_inv_shelf" name="shelf" placeholder="Shelf location contains..." value="{{ shelf }}">
+  </div>
   <button class="neo-btn px-4 py-2 font-semibold" type="submit">Filter</button>
 </form>
 

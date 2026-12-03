@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
@@ -113,7 +114,7 @@ def intake_create(request):
     else:
         form = ItemForm()
     return render(request, 'custody/intake_create.html', {
-        'form': form, 'pair_range': range(1, PRIVATE_DETAIL_PAIRS + 1),
+        'form': form, 'pair_range': [str(n) for n in range(1, PRIVATE_DETAIL_PAIRS + 1)],
     })
 
 
@@ -404,3 +405,14 @@ def disposal_approve(request, item_pk):
         log_action(request.user, 'disposal_approve', target_type='Item', target_id=item.item_code, details=disposal.method)
         messages.success(request, f'{item.item_code} disposal approved and finalised.')
     return redirect('custody:disposal_list')
+
+
+@login_required
+@security_required
+def serve_handover_photo(request, pk):
+    """Streams a handover's proof photo — Security-only, same as the receipt page itself,
+    rather than leaving it reachable forever at a guessable raw media URL."""
+    handover = get_object_or_404(Handover, pk=pk)
+    if not handover.proof_photo:
+        raise Http404
+    return FileResponse(handover.proof_photo.open('rb'), content_type='image/jpeg')

@@ -6,12 +6,9 @@
   <p class="text-sm text-slate-500 mb-4">{{ item.title }}</p>
   <form method="post" class="space-y-3">
     {% csrf_token %}
+    {% include "partials/_non_field_errors.html" %}
     {% for field in form %}
-      <div>
-        <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
-        {{ field }}
-        {% for error in field.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
-      </div>
+      {% include "partials/_form_field.html" with field=field %}
     {% endfor %}
     <button class="neo-btn w-full py-2 font-semibold" type="submit">Confirm custody</button>
   </form>

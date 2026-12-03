@@ -19,7 +19,10 @@ class ItemForm(forms.ModelForm):
         model = Item
         fields = ['title', 'description', 'colour', 'brand', 'event_time']
         widgets = {
-            'description': forms.Textarea(attrs={'rows': 3}),
+            'title': forms.TextInput(attrs={'placeholder': 'e.g. Black Dell laptop'}),
+            'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Any other details that might help — where exactly, distinguishing marks, etc.'}),
+            'colour': forms.TextInput(attrs={'placeholder': 'e.g. Black'}),
+            'brand': forms.TextInput(attrs={'placeholder': 'e.g. Dell'}),
         }
 
     def __init__(self, *args, **kwargs):

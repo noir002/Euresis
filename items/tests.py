@@ -11,7 +11,7 @@ from django.utils import timezone
 from accounts.models import User
 from catalog.models import Category, Location
 from core.crypto import encrypt_answer
-from items.models import Item, PrivateDetail
+from items.models import Item, ItemPhoto, PrivateDetail
 from items.services import PhotoValidationError, process_photo
 
 
@@ -259,3 +259,42 @@ class DashboardMatchCountTest(TestCase):
         response = self.client.get(reverse('dashboard'))
         dashboard_item = response.context['my_lost'].get(pk=lost_item.pk)
         self.assertEqual(dashboard_item.match_count, 1)
+
+
+class ServePhotoTest(TestCase):
+    """Phase 8.3: photos are streamed through a permission-checked Django view, not a raw
+    media URL, so one stops being viewable the moment its item is handed over or disposed."""
+
+    def setUp(self):
+        self.finder = User.objects.create_user('finder7@lpu.in', password='pw12345')
+        self.bystander = User.objects.create_user('bystander7@lpu.in', password='pw12345')
+        self.item = Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found bag', event_time=timezone.now(),
+            reporter=self.finder, status='REPORTED',
+        )
+        upload = SimpleUploadedFile('photo.jpg', _jpeg_with_gps_exif(), content_type='image/jpeg')
+        self.photo = ItemPhoto.objects.create(item=self.item, image=process_photo(upload))
+
+    def test_anonymous_visitor_can_view_a_publicly_listed_items_photo(self):
+        response = self.client.get(reverse('item_photo', args=[self.photo.pk]))
+        self.assertEqual(response.status_code, 200)
+
+    def test_anonymous_visitor_cannot_view_a_handed_over_items_photo(self):
+        self.item.status = 'HANDED_OVER'
+        self.item.save(update_fields=['status'])
+        response = self.client.get(reverse('item_photo', args=[self.photo.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_owner_can_still_view_it_after_handover(self):
+        self.item.status = 'HANDED_OVER'
+        self.item.save(update_fields=['status'])
+        self.client.login(email='finder7@lpu.in', password='pw12345')
+        response = self.client.get(reverse('item_photo', args=[self.photo.pk]))
+        self.assertEqual(response.status_code, 200)
+
+    def test_bystander_cannot_view_it_after_disposal(self):
+        self.item.status = 'DISPOSED'
+        self.item.save(update_fields=['status'])
+        self.client.login(email='bystander7@lpu.in', password='pw12345')
+        response = self.client.get(reverse('item_photo', args=[self.photo.pk]))
+        self.assertEqual(response.status_code, 404)

@@ -37,3 +37,10 @@ def editable_by(item, user):
 @register.filter
 def closeable_by(item, user):
     return item.is_closeable_by(user)
+
+
+@register.filter
+def get_item(dictionary, key):
+    """Looks up `key` in a dict/QueryDict — lets a template read `request.POST["question_" + i]`
+    for a dynamic, loop-generated field name, which the dot-lookup syntax can't do."""
+    return dictionary.get(key, '')

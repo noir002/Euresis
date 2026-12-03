@@ -21,7 +21,8 @@
   {% if handover.otp_locked %}
     <p class="text-sm text-red-600 text-center font-medium">Too many wrong codes — send a new OTP above before trying again.</p>
   {% else %}
-  <form method="post" enctype="multipart/form-data" class="space-y-3 border-t pt-4 border-slate-300">
+  <form method="post" enctype="multipart/form-data" class="space-y-3 border-t pt-4 border-slate-300"
+        onsubmit="return confirm('Complete this handover? The item will be marked returned.');">
     {% csrf_token %}
     <div>
       <label class="block text-sm font-medium mb-1">{{ form.otp.label }}</label>
@@ -30,10 +31,11 @@
     </div>
     <div class="flex items-center gap-2">
       {{ form.id_checked }}
-      <label class="text-sm font-medium">{{ form.id_checked.label }} (Student/staff ID verified)</label>
+      <label for="{{ form.id_checked.id_for_label }}" class="text-sm font-medium">{{ form.id_checked.label }} (Student/staff ID verified)</label>
     </div>
+    {% for error in form.id_checked.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
     <div>
-      <label class="block text-sm font-medium mb-1">{{ form.proof_photo.label }}</label>
+      <label for="{{ form.proof_photo.id_for_label }}" class="block text-sm font-medium mb-1">{{ form.proof_photo.label }}</label>
       {{ form.proof_photo }}
       {% for error in form.proof_photo.errors %}<p class="text-red-600 text-xs mt-1">{{ error }}</p>{% endfor %}
     </div>

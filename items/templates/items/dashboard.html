@@ -42,7 +42,9 @@
           Matches{% if item.match_count %} <span class="badge bg-blue-200 text-blue-800">{{ item.match_count }}</span>{% endif %}
         </a>
       </div>
-    {% empty %}<p class="text-sm text-slate-500">No lost reports yet.</p>{% endfor %}
+    {% empty %}
+      <p class="text-sm text-slate-500">No lost reports yet — <a href="{% url 'report_lost' %}" class="text-indigo-700 underline">report one</a>.</p>
+    {% endfor %}
   </div>
 
   <div class="neo p-4">
@@ -53,7 +55,9 @@
         <span class="text-xs text-slate-400">{{ item.item_code }}</span>
         <div><span class="badge {{ item.status|status_badge }}">{{ item.get_status_display }}</span></div>
       </div>
-    {% empty %}<p class="text-sm text-slate-500">No found reports yet.</p>{% endfor %}
+    {% empty %}
+      <p class="text-sm text-slate-500">No found reports yet — <a href="{% url 'report_found' %}" class="text-indigo-700 underline">report one</a>.</p>
+    {% endfor %}
   </div>
 
   <div class="neo p-4 md:col-span-2">
@@ -66,7 +70,9 @@
         <p>{{ claim.found_item.title }} <span class="text-xs text-slate-400">{{ claim.found_item.item_code }}</span></p>
         <span class="badge {{ claim.status|status_badge }}">{{ claim.get_status_display }}</span>
       </div>
-    {% empty %}<p class="text-sm text-slate-500">No claims yet.</p>{% endfor %}
+    {% empty %}
+      <p class="text-sm text-slate-500">No claims yet — <a href="{% url 'public_board' %}" class="text-indigo-700 underline">browse found items</a>.</p>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

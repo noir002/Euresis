@@ -34,12 +34,16 @@
               {% endif %}
             </div>
             <div class="flex flex-col gap-2 shrink-0">
-              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'approve' %}">{% csrf_token %}
+              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'approve' %}"
+                    onsubmit="return confirm('Approve this claim? Any other claim on this item will be automatically rejected.');">
+                {% csrf_token %}
                 <button class="neo-btn px-3 py-1 text-sm text-emerald-700 w-full" type="submit">Approve</button>
               </form>
-              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'reject' %}" class="flex flex-col gap-1">
+              <form method="post" action="{% url 'custody:claim_decide' claim.pk 'reject' %}" class="flex flex-col gap-1"
+                    onsubmit="return confirm('Reject this claim? The claimant will be notified.');">
                 {% csrf_token %}
-                <input type="text" name="reason" placeholder="Reason (optional)" class="text-xs">
+                <label for="reason-{{ claim.pk }}" class="sr-only">Reason (optional)</label>
+                <input type="text" id="reason-{{ claim.pk }}" name="reason" placeholder="Reason (optional)" class="text-xs">
                 <button class="neo-btn px-3 py-1 text-sm text-red-700" type="submit">Reject</button>
               </form>
             </div>

@@ -48,10 +48,16 @@
     border-radius: 0.6rem;
     padding: 0.5rem 0.75rem;
     width: 100%;
-    outline: none;
   }
   main input[type="checkbox"], main input[type="radio"] { width: auto; }
   .badge { border-radius: 9999px; padding: 0.15rem 0.7rem; font-size: 0.72rem; font-weight: 600; letter-spacing: .02em; }
+  /* Visible keyboard-focus ring everywhere — the neumorphic inset shadow above doesn't
+     change on focus, so without this, tabbing through a form gives no visual cue at all. */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+  textarea:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid #4d6700;
+    outline-offset: 2px;
+  }
   {% block extra_css %}{% endblock %}
 </style>
 </head>

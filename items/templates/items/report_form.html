@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load euresis_extras %}
 {% block title %}Report {{ kind }}{% endblock %}
 {% block content %}
 <div class="neo max-w-xl mx-auto p-6">
@@ -7,6 +8,7 @@
   </h1>
   <form method="post" enctype="multipart/form-data" class="space-y-3">
     {% csrf_token %}
+    {% include "partials/_non_field_errors.html" %}
     {% for field in form %}
       {% include "partials/_form_field.html" with field=field %}
     {% endfor %}
@@ -20,10 +22,10 @@
       <div>
         <label class="block text-sm font-medium mb-1">Where is the item now?</label>
         <label class="flex items-center gap-2 text-sm mb-1">
-          <input type="radio" name="held_by" value="finder" checked> With me
+          <input type="radio" name="held_by" value="finder" {% if request.POST.held_by != 'security' %}checked{% endif %}> With me
         </label>
         <label class="flex items-center gap-2 text-sm">
-          <input type="radio" name="held_by" value="security"> Already handed to the security desk
+          <input type="radio" name="held_by" value="security" {% if request.POST.held_by == 'security' %}checked{% endif %}> Already handed to the security desk
         </label>
       </div>
 
@@ -31,10 +33,14 @@
         <p class="text-sm font-medium">Hidden details (fill at least 2) — the claimant must answer these correctly to prove ownership</p>
         <p class="text-xs text-slate-500">Examples: &ldquo;Phone wallpaper&rdquo;, &ldquo;Sticker on back&rdquo;, &ldquo;Contents of wallet&rdquo;</p>
         {% for i in pair_range %}
-          <div class="grid grid-cols-2 gap-2">
-            <input type="text" name="question_{{ i }}" placeholder="Question {{ i }} (e.g. 'Phone wallpaper?')">
-            <input type="text" name="answer_{{ i }}" placeholder="Answer {{ i }}">
-          </div>
+          {% with qkey="question_"|add:i akey="answer_"|add:i %}
+            <div class="grid grid-cols-2 gap-2">
+              <label for="id_question_{{ i }}" class="sr-only">Hidden question {{ i }}</label>
+              <input type="text" id="id_question_{{ i }}" name="question_{{ i }}" value="{{ request.POST|get_item:qkey }}" placeholder="Question {{ i }} (e.g. 'Phone wallpaper?')">
+              <label for="id_answer_{{ i }}" class="sr-only">Answer {{ i }}</label>
+              <input type="text" id="id_answer_{{ i }}" name="answer_{{ i }}" value="{{ request.POST|get_item:akey }}" placeholder="Answer {{ i }}">
+            </div>
+          {% endwith %}
         {% endfor %}
       </div>
     {% endif %}

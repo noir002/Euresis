@@ -70,6 +70,14 @@ class Item(models.Model):
         first_record = self.custody_records.order_by('created_at').first()
         return first_record.created_at if first_record else self.created_at
 
+    def is_visible_to(self, user):
+        """Whether `user` may see this item's full detail and photos — the owner and Security
+        always can; everyone else only for a found item still publicly listed. Shared by
+        item_detail (the page) and serve_photo (its images), so the two can never disagree."""
+        if user.is_authenticated and (user.pk == self.reporter_id or user.is_security()):
+            return True
+        return self.kind == self.KIND_FOUND and self.status not in ('HANDED_OVER', 'DISPOSED')
+
     def is_editable_by(self, user):
         return user.is_authenticated and user.pk == self.reporter_id and not self.has_active_claim()
 

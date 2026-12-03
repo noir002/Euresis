@@ -16,6 +16,7 @@ urlpatterns = [
     path('handover/', views.handover_list, name='handover_list'),
     path('handover/<int:claim_pk>/', views.handover_detail, name='handover_detail'),
     path('handover/<int:claim_pk>/receipt/', views.handover_receipt, name='handover_receipt'),
+    path('handover/photo/<int:pk>/', views.serve_handover_photo, name='handover_photo'),
     path('disposal/', views.disposal_list, name='disposal_list'),
     path('disposal/<int:item_pk>/record/', views.disposal_record, name='disposal_record'),
     path('disposal/<int:item_pk>/approve/', views.disposal_approve, name='disposal_approve'),

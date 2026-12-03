@@ -9,6 +9,7 @@ rather than relying on template discipline alone.
 from dataclasses import dataclass, field
 
 from django.db.models import Q
+from django.urls import reverse
 
 from .models import Item
 
@@ -60,7 +61,7 @@ def _to_public_view(item, *, excerpt=True):
         status=item.status,
         status_display=item.get_status_display(),
         description=description,
-        photo_urls=[p.image.url for p in photos],
+        photo_urls=[reverse('item_photo', args=[p.pk]) for p in photos],
     )
 
 

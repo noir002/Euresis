@@ -6,6 +6,7 @@
   <p class="text-sm text-slate-500 mb-4">{{ user.email }} &middot; {{ user.reg_no|default:"no reg. no. on file" }}</p>
   <form method="post" class="space-y-3">
     {% csrf_token %}
+    {% include "partials/_non_field_errors.html" %}
     {% for field in form %}
       {% include "partials/_form_field.html" with field=field %}
     {% endfor %}

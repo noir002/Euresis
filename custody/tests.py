@@ -288,3 +288,28 @@ class SecurityDashboardTest(TestCase):
         self.client.login(email='student5@lpu.in', password='pw12345')
         response = self.client.get(reverse('custody:security_dashboard'))
         self.assertEqual(response.status_code, 403)
+
+
+class ServeHandoverPhotoTest(TestCase):
+    """Phase 8.3: the handover proof photo is Security-only, same as the receipt page."""
+
+    def setUp(self):
+        security_group, _ = Group.objects.get_or_create(name='Security')
+        self.officer = User.objects.create_user('officer3@lpu.in', password='pw12345')
+        self.officer.groups.add(security_group)
+        finder = User.objects.create_user('finder8@lpu.in', password='pw12345')
+        claimant = User.objects.create_user('claimant8@lpu.in', password='pw12345')
+        found_item = Item.objects.create(kind=Item.KIND_FOUND, title='Found bag', event_time=timezone.now(), reporter=finder)
+        claim = Claim.objects.create(found_item=found_item, claimant=claimant, status='COMPLETED')
+        self.handover = Handover.objects.create(claim=claim, officer=self.officer, proof_photo=_small_jpeg())
+
+    def test_security_can_view_the_proof_photo(self):
+        self.client.login(email='officer3@lpu.in', password='pw12345')
+        response = self.client.get(reverse('custody:handover_photo', args=[self.handover.pk]))
+        self.assertEqual(response.status_code, 200)
+
+    def test_non_security_cannot_view_the_proof_photo(self):
+        student = User.objects.create_user('student6@lpu.in', password='pw12345')
+        self.client.login(email='student6@lpu.in', password='pw12345')
+        response = self.client.get(reverse('custody:handover_photo', args=[self.handover.pk]))
+        self.assertEqual(response.status_code, 403)
