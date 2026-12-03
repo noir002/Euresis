@@ -232,9 +232,9 @@ class Command(BaseCommand):
                     ], static_photo='item-bottle.jpg')
         f3 = found('White phone found near Block 32', 'Found on the ground near the hostel entrance.',
                     'White', 'Apple', cats['phone'], locs['block32'], 5, users['student2'], [
-                        ("What color is the phone case?", 'Clear case'),
+                        ("What color is the phone case?", 'No case, bare phone'),
                         ('What is the lock screen wallpaper?', 'A mountain photo'),
-                    ], photo_label='EUR Phone', photo_color='#64748b')
+                    ], static_photo='item-phone.webp')
         f4 = found('ID card found at main gate', 'Security found this ID card on the ground.',
                     '', '', cats['id_card'], locs['main_gate'], 3, users['staff1'], [
                         ('What name is printed on the ID?', 'Student One'),
@@ -245,11 +245,11 @@ class Command(BaseCommand):
                         ('How many keys are on the ring?', 'Three keys and a fob'),
                         ('What color is the keychain?', 'Blue keychain'),
                     ], photo_label='EUR Keys', photo_color='#854d0e')
-        f6 = found('Grey jacket found at girls hostel', 'Found hanging on a common-room chair.',
+        f6 = found('Grey jacket found at girls hostel', 'Left behind on a waiting-area chair.',
                     'Grey', '', cats['clothing'], locs['girls_hostel_2'], 2, users['student2'], [
-                        ('What color is the jacket lining?', 'Checked red lining'),
+                        ('What type of closure does the jacket have?', 'Zip front'),
                         ('Any logo on the jacket?', 'No logo'),
-                    ])
+                    ], static_photo='item-jacket.webp')
         f7 = found('Black backpack found at Uni Mall', 'Left behind near the food court seating.',
                     'Black', 'The North Face', cats['bags'], locs['uni_mall'], 1, users['student1'], [
                         ('What color is the zip pull on the main pocket?', 'Black'),
@@ -257,9 +257,9 @@ class Command(BaseCommand):
                     ], static_photo='item-backpack.jpg')
         f8 = found('Charger found at Block 38', 'Found plugged into a common room socket.',
                     'White', 'Apple', cats['charger'], locs['block38'], 1, users['staff1'], [
-                        ('What type of connector does it have?', 'USB-C'),
-                        ('Any tape or marking on the cable?', 'Blue tape near the plug'),
-                    ])
+                        ('What type of connector does the cable have?', 'USB-A'),
+                        ('Is it the block, the cable, or both?', 'Both the wall block and the cable'),
+                    ], static_photo='item-charger.webp')
         f9 = found('Scientific calculator found in the library', 'Found tucked in a reading hall shelf.',
                     'Black', 'Casio', cats['books'], locs['library'], 2, users['security'], [
                         ('What brand is the calculator?', 'Casio'),
