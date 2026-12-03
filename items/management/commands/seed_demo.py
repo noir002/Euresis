@@ -242,9 +242,9 @@ class Command(BaseCommand):
                     ], static_photo='item-id-card.jpg')
         f5 = found('Set of keys found at boys hostel', 'Found near the hostel entrance gate.',
                     'Silver', '', cats['keys'], locs['boys_hostel_1'], 1, users['security'], [
-                        ('How many keys are on the ring?', 'Three keys and a fob'),
-                        ('What color is the keychain?', 'Blue keychain'),
-                    ], photo_label='EUR Keys', photo_color='#854d0e')
+                        ('How many keys are on the ring?', 'Three keys and a car key fob'),
+                        ('What color is the clip or cap on the ring?', 'Silver carabiner clip, one key has a green cap'),
+                    ], static_photo='item-keys.png')
         f6 = found('Grey jacket found at girls hostel', 'Left behind on a waiting-area chair.',
                     'Grey', '', cats['clothing'], locs['girls_hostel_2'], 2, users['student2'], [
                         ('What type of closure does the jacket have?', 'Zip front'),
