@@ -32,6 +32,16 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
     """Campus account. Login is by email, not username (no username field)."""
 
+    APPROVAL_PENDING = 'PENDING'
+    APPROVAL_APPROVED = 'APPROVED'
+    APPROVAL_REJECTED = 'REJECTED'
+    APPROVAL_CHOICES = [
+        (APPROVAL_PENDING, 'Pending review'),
+        (APPROVAL_APPROVED, 'Approved'),
+        (APPROVAL_REJECTED, 'Rejected'),
+    ]
+    MAX_PHONE_OTP_ATTEMPTS = 3
+
     username = None
     first_name = None
     last_name = None
@@ -41,10 +51,29 @@ class User(AbstractUser):
     phone = models.CharField(max_length=20, blank=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
 
+    # Both default to "already done" — only the public /accounts/register/ flow ever sets
+    # these to False/PENDING. That keeps every other way of creating a User (seed_demo,
+    # createsuperuser, Django admin, and every test fixture's create_user() call) working
+    # exactly as before, since none of those are a stranger claiming to be a campus member.
+    approval_status = models.CharField(max_length=10, choices=APPROVAL_CHOICES, default=APPROVAL_APPROVED)
+    phone_verified = models.BooleanField(default=True)
+    phone_otp_hash = models.CharField(max_length=128, blank=True)
+    phone_otp_expiry = models.DateTimeField(null=True, blank=True)
+    phone_otp_attempts = models.PositiveIntegerField(default=0)
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
     objects = UserManager()
+
+    def phone_otp_locked(self):
+        return self.phone_otp_attempts >= self.MAX_PHONE_OTP_ATTEMPTS
+
+    def is_pending_approval(self):
+        return self.approval_status == self.APPROVAL_PENDING
+
+    def is_approved_member(self):
+        return self.approval_status == self.APPROVAL_APPROVED
 
     def is_security(self):
         return self.is_superuser or self.groups.filter(name='Security').exists()

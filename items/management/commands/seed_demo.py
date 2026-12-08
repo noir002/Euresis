@@ -27,7 +27,9 @@ CATEGORY_NAMES = [
     'Keys', 'Bags', 'Bottles', 'Books', 'Clothing', 'Others',
 ]
 LOCATION_NAMES = [
-    'Block 32', 'Block 34', 'Block 36', 'Block 38', 'Room 101', 'Room 202', 'Room 301',
+    f'Block {n}' for n in range(1, 61)
+] + [
+    'Room 101', 'Room 202', 'Room 301',
     'Library', 'Reading Hall', 'Uni Mall',
     'Boys Hostel 1', 'Boys Hostel 2', 'Boys Hostel 3', 'Girls Hostel 1', 'Girls Hostel 2',
     'Sports Complex', 'Main Gate', 'Parking',
@@ -116,13 +118,12 @@ class Command(BaseCommand):
             obj, _ = Location.objects.get_or_create(name=name, parent=parent)
             return obj
 
-        block32 = loc('Block 32')
-        loc('Room 101', parent=block32)
-        loc('Room 202', parent=block32)
-        block34 = loc('Block 34')
-        loc('Room 301', parent=block34)
-        block36 = loc('Block 36')
-        block38 = loc('Block 38')
+        # The campus has 60 numbered blocks; reporters can also type a freeform location
+        # (Item.location_other) when the real spot isn't one of these.
+        blocks = {n: loc(f'Block {n}') for n in range(1, 61)}
+        loc('Room 101', parent=blocks[32])
+        loc('Room 202', parent=blocks[32])
+        loc('Room 301', parent=blocks[34])
         library = loc('Library')
         loc('Reading Hall', parent=library)
         uni_mall = loc('Uni Mall')
@@ -136,7 +137,8 @@ class Command(BaseCommand):
         parking = loc('Parking')
 
         return {
-            'block32': block32, 'block34': block34, 'block36': block36, 'block38': block38, 'library': library,
+            'block32': blocks[32], 'block34': blocks[34], 'block36': blocks[36], 'block38': blocks[38],
+            'library': library,
             'uni_mall': uni_mall,
             'boys_hostel_1': boys_hostel_1, 'boys_hostel_2': boys_hostel_2, 'boys_hostel_3': boys_hostel_3,
             'girls_hostel_1': girls_hostel_1, 'girls_hostel_2': girls_hostel_2,

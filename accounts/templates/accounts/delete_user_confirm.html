@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Remove {{ target.email }}{% endblock %}
+{% block content %}
+<div class="neo max-w-md mx-auto p-6">
+  <h1 class="text-xl font-bold mb-2 text-red-600">Remove this user?</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    <strong>{{ target.get_full_name }}</strong> ({{ target.email }}) will be deactivated and their
+    name, email and phone scrubbed. Any claims, reports or handovers they're part of are kept for
+    the university's records, but will no longer show their identity. This cannot be undone.
+  </p>
+  <p class="text-sm font-medium mb-1">
+    Type <code class="bg-slate-200 px-1 rounded">{{ target.email }}</code> to confirm:
+  </p>
+  <form method="post" action="{% url 'accounts:delete_user' target.pk %}" class="space-y-3"
+        onsubmit="return confirm('This permanently removes {{ target.email }}. Continue?');">
+    {% csrf_token %}
+    <input type="text" name="confirm_email" placeholder="{{ target.email }}" autocomplete="off" required>
+    <button class="neo-btn w-full py-2 font-semibold text-red-600" type="submit">Yes, remove this user</button>
+  </form>
+  <a href="{% url 'accounts:manage_users' %}" class="neo-btn block text-center mt-3 py-2">Cancel</a>
+</div>
+{% endblock %}

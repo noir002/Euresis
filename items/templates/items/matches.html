@@ -10,7 +10,7 @@
     <div class="neo p-4 flex justify-between items-center">
       <div>
         <p class="font-medium">{{ m.found_item.title }} <span class="text-xs text-slate-400">{{ m.found_item.item_code }}</span></p>
-        <p class="text-sm text-slate-500">{{ m.found_item.category|default:"—" }} · {{ m.found_item.location|default:"—" }} · {{ m.found_item.created_at|date:"d M Y" }}</p>
+        <p class="text-sm text-slate-500">{{ m.found_item.category|default:"—" }} · {{ m.found_item.location_display|default:"—" }} · {{ m.found_item.created_at|date:"d M Y" }}</p>
       </div>
       <div class="text-right">
         <span class="badge bg-[#F15A24]/10 text-[#F15A24]">{% widthratio m.score 1 100 %}% match</span>

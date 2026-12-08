@@ -105,6 +105,7 @@
           <a class="font-label-sm text-label-sm text-gray-200 hover:text-white px-space-md py-space-xs rounded-full transition-colors" href="{% url 'reports:admin_reports' %}">REPORTS</a>
         {% endif %}
         {% if user.is_admin_role %}
+          <a class="font-label-sm text-label-sm text-gray-200 hover:text-white px-space-md py-space-xs rounded-full transition-colors" href="{% url 'accounts:manage_users' %}">USERS</a>
           <a class="font-label-sm text-label-sm text-gray-200 hover:text-white px-space-md py-space-xs rounded-full transition-colors" href="/admin/">ADMIN</a>
         {% endif %}
       {% else %}

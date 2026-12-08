@@ -1,0 +1,5 @@
+{% extends "notifications/email/base.txt" %}
+{% block heading %}Verify your phone number{% endblock %}
+{% block body %}Enter this code to confirm the phone number ({{ phone }}) on your Euresis account: {{ otp }}
+
+It expires in {{ validity_minutes }} minutes. If you didn't request this, you can ignore this email.{% endblock %}

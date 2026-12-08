@@ -56,7 +56,7 @@ def _to_public_view(item, *, excerpt=True):
         category_name=str(item.category) if item.category else '',
         colour=item.colour,
         brand=item.brand,
-        location_name=_parent_level_location_name(item.location),
+        location_name=_parent_level_location_name(item.location) or item.location_other,
         date=item.created_at.date(),
         status=item.status,
         status_display=item.get_status_display(),
@@ -79,7 +79,7 @@ def public_board_queryset(query='', category_id=None, location_id=None, date_fro
     """Returns a list[PublicItemView] for the public found-items board — safe fields only."""
     qs = _visible_found_items()
     if query:
-        qs = qs.filter(Q(title__icontains=query) | Q(description__icontains=query))
+        qs = qs.filter(Q(title__icontains=query) | Q(description__icontains=query) | Q(location_other__icontains=query))
     if category_id:
         qs = qs.filter(category_id=category_id)
     if location_id:

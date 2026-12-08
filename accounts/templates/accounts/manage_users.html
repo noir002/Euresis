@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Manage users{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-1">Manage users</h1>
+<p class="text-sm text-slate-500 mb-6">Approve new campus-member registrations, or remove an active account.</p>
+
+<div class="neo p-4 mb-6">
+  <h2 class="font-semibold mb-3">Pending requests ({{ pending|length }})</h2>
+  <div class="space-y-2">
+    {% for u in pending %}
+      <div class="neo-inset p-3 flex justify-between items-center gap-3">
+        <div>
+          <p class="font-medium">{{ u.get_full_name }} <span class="badge bg-amber-200 text-amber-800">Pending</span></p>
+          <p class="text-xs text-slate-500">{{ u.email }}{% if u.reg_no %} &middot; {{ u.reg_no }}{% endif %} &middot; {{ u.phone }}</p>
+          <p class="text-xs text-slate-400">
+            Phone {% if u.phone_verified %}<span class="text-emerald-700">verified</span>{% else %}<span class="text-red-600">not verified</span>{% endif %}
+            &middot; registered {{ u.date_joined|date:"d M Y" }}
+          </p>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <form method="post" action="{% url 'accounts:approve_user' u.pk %}" onsubmit="return confirm('Approve {{ u.email }} as a verified campus member?');">
+            {% csrf_token %}
+            <button type="submit" class="neo-btn btn-primary px-3 py-1.5 text-sm">Approve</button>
+          </form>
+          <form method="post" action="{% url 'accounts:reject_user' u.pk %}" onsubmit="return confirm('Reject and remove the registration for {{ u.email }}?');">
+            {% csrf_token %}
+            <button type="submit" class="neo-btn px-3 py-1.5 text-sm text-red-700">Reject</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-slate-500 text-sm">No pending requests.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="neo p-4">
+  <h2 class="font-semibold mb-3">Active users ({{ active|length }})</h2>
+  <div class="space-y-2">
+    {% for u in active %}
+      <div class="neo-inset p-3 flex justify-between items-center gap-3">
+        <div>
+          <p class="font-medium">{{ u.get_full_name }}
+            {% if u.is_admin_role %}<span class="badge bg-[#F15A24]/10 text-[#F15A24]">Administrator</span>
+            {% elif u.is_security %}<span class="badge bg-blue-200 text-blue-800">Security</span>
+            {% else %}<span class="badge bg-slate-200 text-slate-700">Student/Staff</span>{% endif %}
+          </p>
+          <p class="text-xs text-slate-500">{{ u.email }}{% if u.reg_no %} &middot; {{ u.reg_no }}{% endif %}</p>
+        </div>
+        <a href="{% url 'accounts:delete_user_confirm' u.pk %}" class="neo-btn px-3 py-1.5 text-sm text-red-700 shrink-0">Remove</a>
+      </div>
+    {% empty %}
+      <p class="text-slate-500 text-sm">No other active users.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

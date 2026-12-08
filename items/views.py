@@ -6,6 +6,7 @@ from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.decorators import verified_account_required
 from catalog.models import Category, Location
 from claims.models import Claim
 from core.crypto import decrypt_answer
@@ -54,6 +55,7 @@ def _save_photos(request, item, files):
 
 
 @login_required
+@verified_account_required
 def report_lost(request):
     if request.method == 'POST':
         form = ItemForm(request.POST)
@@ -71,6 +73,7 @@ def report_lost(request):
 
 
 @login_required
+@verified_account_required
 def report_found(request):
     if request.method == 'POST':
         form = ItemForm(request.POST)

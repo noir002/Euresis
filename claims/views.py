@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.decorators import verified_account_required
 from items.models import Item
 
 from .models import Claim
@@ -19,6 +20,7 @@ from .services import (
 
 
 @login_required
+@verified_account_required
 def claim_item(request, item_code):
     found_item = get_object_or_404(Item, item_code=item_code, kind=Item.KIND_FOUND)
     if found_item.reporter_id == request.user.id:

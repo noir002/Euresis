@@ -31,7 +31,7 @@
     <div class="neo p-4 flex justify-between items-center">
       <div>
         <p class="font-medium">{{ item.title }} <span class="text-xs text-slate-400">{{ item.item_code }}</span></p>
-        <p class="text-sm text-slate-500">{{ item.category|default:"—" }} · {{ item.location|default:"—" }} · reported {{ item.created_at|date:"d M Y" }}</p>
+        <p class="text-sm text-slate-500">{{ item.category|default:"—" }} · {{ item.location_display|default:"—" }} · reported {{ item.created_at|date:"d M Y" }}</p>
       </div>
       <a href="{% url 'custody:custody_log' item.pk %}" class="neo-btn px-3 py-1.5 text-sm">Log into custody</a>
     </div>

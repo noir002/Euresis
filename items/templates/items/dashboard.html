@@ -11,6 +11,19 @@
   </div>
 </div>
 
+{% if not user.phone_verified %}
+<div class="neo p-4 mb-6 border-l-4 border-[#F15A24]">
+  <p class="font-semibold text-slate-800">Your phone number isn't verified yet</p>
+  <p class="text-sm text-slate-500 mt-1">You can't report or claim items until it's confirmed.</p>
+  <a href="{% url 'accounts:verify_phone' %}" class="neo-btn btn-primary inline-block px-3 py-1.5 text-sm mt-2">Verify now</a>
+</div>
+{% elif user.is_pending_approval %}
+<div class="neo p-4 mb-6 border-l-4 border-amber-500">
+  <p class="font-semibold text-slate-800">Awaiting administrator approval</p>
+  <p class="text-sm text-slate-500 mt-1">An Administrator still needs to confirm you're a campus member before you can report or claim items. You'll get an email once that's done.</p>
+</div>
+{% endif %}
+
 {% if notifications %}
 <div class="neo p-4 mb-6">
   <div class="flex items-center justify-between mb-2">

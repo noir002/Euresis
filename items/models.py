@@ -33,7 +33,11 @@ class Item(models.Model):
     colour = models.CharField(max_length=50, blank=True)
     brand = models.CharField(max_length=50, blank=True)
     category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, related_name='items')
-    location = models.ForeignKey(Location, on_delete=models.SET_NULL, null=True, related_name='items')
+    location = models.ForeignKey(Location, on_delete=models.SET_NULL, null=True, blank=True, related_name='items')
+    location_other = models.CharField(
+        max_length=150, blank=True,
+        help_text="Freeform location, used when the catalog list doesn't have the right place.",
+    )
     event_time = models.DateTimeField(help_text='When the item was lost or found')
     status = models.CharField(max_length=20, blank=True, choices=FOUND_STATUS_CHOICES + LOST_STATUS_CHOICES)
     reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='reported_items')
@@ -62,6 +66,14 @@ class Item(models.Model):
 
     def has_active_claim(self):
         return self.claims.filter(status__in=self.ACTIVE_CLAIM_STATUSES).exists()
+
+    @property
+    def location_display(self):
+        """The location to show in a template — the catalog entry if one was picked, otherwise
+        whatever freeform text the reporter typed in (or nothing, if neither was given)."""
+        if self.location_id:
+            return str(self.location)
+        return self.location_other or None
 
     def custody_since(self):
         """When the item actually entered Security custody, for retention-period purposes —

@@ -156,6 +156,53 @@ class ReportFoundValidationTest(TestCase):
         self.assertContains(response, item.item_code)
 
 
+class LocationFreeformTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user('finder9@lpu.in', password='pw12345')
+        self.block = Location.objects.create(name='Block 9')
+        self.client.login(email='finder9@lpu.in', password='pw12345')
+
+    def _post_lost(self, **extra):
+        data = {
+            'title': 'Lost bottle', 'description': 'desc', 'colour': '', 'brand': '',
+            'category': '', 'location': '', 'location_other': '', 'event_time': '2026-01-01T10:00',
+        }
+        data.update(extra)
+        return self.client.post(reverse('report_lost'), data)
+
+    def test_freeform_location_used_when_no_dropdown_pick(self):
+        self._post_lost(location_other='Behind the cricket ground')
+        item = Item.objects.get(title='Lost bottle')
+        self.assertIsNone(item.location_id)
+        self.assertEqual(item.location_other, 'Behind the cricket ground')
+        self.assertEqual(item.location_display, 'Behind the cricket ground')
+
+    def test_dropdown_choice_wins_over_freeform_text(self):
+        self._post_lost(location=str(self.block.pk), location_other='Ignored freeform text')
+        item = Item.objects.get(title='Lost bottle')
+        self.assertEqual(item.location_id, self.block.pk)
+        self.assertEqual(item.location_other, '')
+        self.assertEqual(item.location_display, 'Block 9')
+
+    def test_neither_location_given_displays_nothing(self):
+        self._post_lost()
+        item = Item.objects.get(title='Lost bottle')
+        self.assertIsNone(item.location_display)
+
+
+class PublicBoardFreeformSearchTest(TestCase):
+    def setUp(self):
+        self.reporter = User.objects.create_user('finder10@lpu.in', password='pw12345')
+
+    def test_public_board_search_matches_freeform_location(self):
+        Item.objects.create(
+            kind=Item.KIND_FOUND, title='Found umbrella', location_other='Near the old banyan tree',
+            event_time=timezone.now(), reporter=self.reporter,
+        )
+        response = self.client.get(reverse('public_board'), {'q': 'banyan tree'})
+        self.assertContains(response, 'Found umbrella')
+
+
 class ItemEditCloseTest(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user('owner@lpu.in', password='pw12345')

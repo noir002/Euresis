@@ -7,9 +7,13 @@ the wrong role gets a 403 — a view only needs one of these, no separate
 @login_required stacked on top, to get both cases right.
 """
 
+from functools import wraps
+
+from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect
 
 
 def security_required(view_func):
@@ -46,6 +50,24 @@ def security_or_admin_required(view_func):
             return True
         raise PermissionDenied
     return user_passes_test(check)(view_func)
+
+
+def verified_account_required(view_func):
+    """Function-view decorator for report/claim actions: must stack *under* @login_required
+    (it assumes request.user is already authenticated). Blocks a self-registered account
+    until its phone is verified and an Administrator has approved it — see accounts/models.py
+    for why every other way of creating a User already starts verified+approved, so this
+    only ever actually gates someone who came through the public registration form."""
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.phone_verified:
+            messages.error(request, 'Please verify your phone number before continuing.')
+            return redirect('accounts:verify_phone')
+        if not request.user.is_approved_member():
+            messages.error(request, 'Your account is still awaiting administrator approval.')
+            return redirect('accounts:pending_approval')
+        return view_func(request, *args, **kwargs)
+    return wrapper
 
 
 class SecurityRequiredMixin(UserPassesTestMixin):

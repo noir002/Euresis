@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Awaiting approval{% endblock %}
+{% block content %}
+<div class="neo max-w-md mx-auto p-6 text-center">
+  <span class="material-symbols-outlined text-[#F15A24] text-[40px] mb-2">hourglass_top</span>
+  <h1 class="text-xl font-bold mb-2 text-slate-800">Awaiting administrator approval</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    Your phone number is verified. An Administrator still needs to confirm you're an LPU campus
+    member before you can report or claim items — you'll get an email the moment that happens.
+  </p>
+  <a href="{% url 'dashboard' %}" class="neo-btn inline-block px-4 py-2">Back to dashboard</a>
+</div>
+{% endblock %}

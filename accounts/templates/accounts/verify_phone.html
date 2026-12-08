@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Verify your phone{% endblock %}
+{% block content %}
+<div class="neo max-w-md mx-auto p-6">
+  <h1 class="text-xl font-bold mb-1 text-slate-800">Verify your phone number</h1>
+  <p class="text-sm text-slate-500 mb-4">
+    We emailed a 6-digit code to <strong>{{ user.email }}</strong> to confirm
+    <strong>{{ user.phone }}</strong> is your number. Check the console log in dev.
+  </p>
+  <form method="post" class="space-y-3">
+    {% csrf_token %}
+    {% include "partials/_non_field_errors.html" %}
+    {% for field in form %}
+      {% include "partials/_form_field.html" with field=field %}
+    {% endfor %}
+    <button class="neo-btn btn-primary w-full py-2 font-semibold" type="submit">Verify</button>
+  </form>
+  <form method="post" class="mt-3">
+    {% csrf_token %}
+    <button type="submit" name="resend" value="1" class="neo-btn w-full py-2 text-sm">Resend code</button>
+  </form>
+</div>
+{% endblock %}
